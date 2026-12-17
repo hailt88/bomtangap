@@ -59,6 +59,15 @@ const assert = require('node:assert/strict');
     await page.locator('#btn-scen-normal').click();
     assert.equal(await page.locator('#select-vent-mode').inputValue(), 'check_air');
     assert.equal(await page.locator('#vent-comparison-body tr').count(), 6);
+    await page.locator('#btn-vent-reset').click();
+    await page.locator('#btn-vent-cycle').click();
+    await page.waitForTimeout(750);
+    assert.match(await page.locator('#vent-dynamic-readout').textContent(), /BƠM BẬT|BÆ M BẬT/);
+    assert.match(await page.locator('#vent-dynamic-readout').textContent(), /mức nước|má»©c nÆ°á»›c/);
+    await page.waitForTimeout(4000);
+    assert.match(await page.locator('#vent-dynamic-readout').textContent(), /BYPASS TỰ CHẢY|BYPASS TỰ CHẢY/);
+    await page.waitForTimeout(8000);
+    assert.match(await page.locator('#vent-dynamic-readout').textContent(), /chưa chạy|chÆ°a cháº¡y/);
     for (const scenario of ['normal', 'power_outage']) {
       await page.locator('#btn-scen-' + scenario).click();
       for (const mode of ['open','closed','check_air']) {

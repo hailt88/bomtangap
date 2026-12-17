@@ -22,7 +22,9 @@ Hai script là script thường, nạp theo thứ tự model rồi ui. Cách nà
 
 Đặt quy tắc tính toán trong model, cập nhật điều khiển và cách hiển thị trong ui, ghi giả định mới tại đây. Nếu thêm thiết bị, ưu tiên một danh mục dữ liệu dùng chung cho preset và vật tư khi thông số đã được xác nhận.
 
-Chạy `node --test` với Node.js 22+. Hiện có 30 ca: 16 ca bảo toàn hành vi nhánh lạnh cũ ở cấu hình không tràn, 5 ca cấu hình/hành vi/vật tư, 9 ca thủy lực mới. Phần nóng chuyển sang nguồn cột áp dự trữ độc lập; không dùng snapshot nóng cũ để buộc ngắt nước nóng khi khóa đầu vào.
+Chạy `node --test` với Node.js 22+. Hiện có 32 ca: 16 ca bảo toàn hành vi nhánh lạnh cũ ở cấu hình không tràn, 5 ca cấu hình/hành vi/vật tư, 9 ca thủy lực cân bằng và 2 ca chuyển tiếp. Phần nóng chuyển sang nguồn cột áp dự trữ độc lập; không dùng snapshot nóng cũ để buộc ngắt nước nóng khi khóa đầu vào.
+
+Trang có chu kỳ minh họa 4 giây bơm bật → 4 giây bypass tự chảy → 4 giây bơm bật lại. Chu kỳ cập nhật cột nước, áp túi khí, Q lạnh, khí nạp và Q tràn theo từng frame; có nút Đặt lại để khôi phục trạng thái ban đầu.
 
 Kiểm tra trình duyệt sau thay đổi giao diện: tải trang, chuyển đủ 5 kịch bản, đổi preset/thanh trượt, nhấp van, bật/tắt vòi và sao chép vật tư. Kiểm thử tính toán không thay thế bước này.
 

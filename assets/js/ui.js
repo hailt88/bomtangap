@@ -1,3 +1,8 @@
+    let coldVentTransient = null;
+    let coldVentAnimationFrame = null;
+    let coldVentAnimationStartedAt = 0;
+    let coldVentLastFrameAt = 0;
+    let coldVentSavedState = null;
 
     // =========================================================================
     // SIMULATION STATE (DEFAULT: AWASHI ASm-150)
@@ -61,6 +66,90 @@
       state.solarTankHeadM = read('input-solar-head', 0, 15, 3.2);
       state.solarInletCheckMode = document.getElementById('select-solar-check').value;
       runSimulation();
+    }
+
+    function renderColdVentColumn(metrics) {
+      const height = Math.max(0.01, metrics.ventHeightM || (state.tankHeightM + state.ventAboveTankM));
+      const water = Math.max(0, Math.min(height, metrics.ventWaterM || 0));
+      const y = 310 - (water / height) * 274;
+      const waterColumn = document.getElementById('cold-vent-water-column');
+      const gasZone = document.getElementById('cold-vent-gas-zone');
+      const level = document.getElementById('cold-vent-water-level');
+      if (waterColumn) { waterColumn.setAttribute('y', y.toFixed(2)); waterColumn.setAttribute('height', Math.max(0, 310 - y).toFixed(2)); }
+      if (gasZone) { gasZone.setAttribute('y', '36'); gasZone.setAttribute('height', Math.max(0, y - 36).toFixed(2)); }
+      if (level) { level.setAttribute('y1', y.toFixed(2)); level.setAttribute('y2', y.toFixed(2)); }
+    }
+
+    function renderVentDynamicReadout(metrics, phaseText) {
+      const el = document.getElementById('vent-dynamic-readout');
+      if (!el) return;
+      if (!coldVentTransient) {
+        el.textContent = 'Mô phỏng động chưa chạy. Nhấn “Chạy chu kỳ” để xem mức nước và túi khí khi chuyển BẬT → BYPASS → BẬT.';
+        return;
+      }
+      const phase = phaseText || (coldVentTransient.pumpPower ? 'BƠM BẬT' : 'BYPASS TỰ CHẢY');
+      el.textContent = `${phase} · t=${coldVentTransient.elapsedS.toFixed(1)} s · mức nước ${coldVentTransient.waterM.toFixed(2)} m · áp túi khí ${coldVentTransient.gasBar.toFixed(3)} bar · áp vòi ${coldVentTransient.wcColdBar.toFixed(2)} bar · Q lạnh ${coldVentTransient.coldFlowLpm.toFixed(1)} L/phút · hút khí ${coldVentTransient.airAdmissionLpm.toFixed(1)} L/phút · tràn ${coldVentTransient.ventOverflowLpm.toFixed(1)} L/phút.`;
+    }
+
+    function resetVentDynamics() {
+      if (coldVentAnimationFrame) cancelAnimationFrame(coldVentAnimationFrame);
+      coldVentAnimationFrame = null;
+      if (coldVentSavedState) Object.assign(state, coldVentSavedState);
+      coldVentSavedState = null;
+      coldVentTransient = null;
+      runSimulation();
+    }
+
+    function startVentCycle() {
+      if (coldVentAnimationFrame) return;
+      coldVentSavedState = { pumpPower: state.pumpPower, vBypassIso: state.vBypassIso, scenario: state.scenario };
+      coldVentTransient = createColdVentTransient(state);
+      coldVentTransient.active = true;
+      coldVentAnimationStartedAt = 0;
+      coldVentLastFrameAt = 0;
+      coldVentAnimationFrame = requestAnimationFrame(animateVentCycle);
+    }
+
+    function animateVentCycle(now) {
+      if (!coldVentTransient) return;
+      if (!coldVentAnimationStartedAt) coldVentAnimationStartedAt = now;
+      const dt = coldVentLastFrameAt ? Math.min(0.1, Math.max(0.01, (now - coldVentLastFrameAt) / 1000)) : 0.016;
+      coldVentLastFrameAt = now;
+      coldVentTransient.elapsedS = (now - coldVentAnimationStartedAt) / 1000;
+      const t = coldVentTransient.elapsedS;
+      if (t >= 12) {
+        coldVentTransient.active = false;
+        coldVentAnimationFrame = null;
+        const saved = coldVentSavedState;
+        coldVentSavedState = null;
+        coldVentTransient = null;
+        if (saved) Object.assign(state, saved);
+        runSimulation();
+        return;
+      }
+      const phaseText = t < 4 ? 'BƠM BẬT' : t < 8 ? 'BYPASS TỰ CHẢY' : 'BƠM BẬT LẠI';
+      state.pumpPower = t < 4 || t >= 8;
+      state.vBypassIso = true;
+      const simState = { ...state, bypassCheckFault: false };
+      const base = calculateMetrics(simState);
+      stepColdVentTransient(simState, coldVentTransient, base, dt);
+      const metrics = { ...base,
+        pAfterPumpNode: coldVentTransient.pNodeBar,
+        wcColdBar: coldVentTransient.wcColdBar,
+        coldFlowLpm: coldVentTransient.coldFlowLpm,
+        ventWaterM: coldVentTransient.waterM,
+        ventGasBar: coldVentTransient.gasBar,
+        ventOverflowLpm: coldVentTransient.ventOverflowLpm,
+        ventOverflowing: coldVentTransient.ventOverflowing,
+        ventAirIntake: coldVentTransient.airAdmissionLpm > 1e-6,
+        ventAirAdmissionLitres: coldVentTransient.airAdmissionLitres,
+        ventStatus: coldVentTransient.ventStatus
+      };
+      updateVisuals(metrics);
+      renderDiagnostics(metrics);
+      renderBomTable();
+      renderVentDynamicReadout(metrics, phaseText);
+      coldVentAnimationFrame = requestAnimationFrame(animateVentCycle);
     }
     function cycleSolarCheckMode() {
       const modes = ['good', 'stuck_open', 'reversed', 'blocked'];
@@ -361,9 +450,11 @@
       ventBadge.setAttribute('fill', state.coldVentMode === 'check_air' ? '#0284c7' : '#d97706');
       document.getElementById('cold-vent-air-intake').classList.toggle('hidden', !metrics.ventAirIntake);
       document.getElementById('cold-vent-overflow').classList.toggle('hidden', !metrics.ventOverflowing);
+      renderColdVentColumn(metrics);
       const statuses = { sealed: 'Miệng khóa kín', open_dry: 'Miệng hở, chưa tràn', overflow: 'Miệng hở đang tràn', admitting_air: 'Van hút khí khi cân bằng', check_closed: 'Van đóng theo chênh áp' };
       document.getElementById('vent-height-value').textContent = state.ventAboveTankM.toFixed(1);
       document.getElementById('vent-readout').textContent = statuses[metrics.ventStatus] + '. Cao độ miệng: ' + metrics.ventHeightM.toFixed(2) + ' m; cột nước: ' + metrics.ventWaterM.toFixed(2) + ' m; áp túi khí: ' + metrics.ventGasBar.toFixed(3) + ' bar; khí nạp thêm khi cân bằng: ' + metrics.ventAirAdmissionLitres.toFixed(3) + ' L; tràn: ' + metrics.ventOverflowLpm.toFixed(1) + ' L/phút.';
+      if (!coldVentTransient) renderVentDynamicReadout(metrics);
       const solarStatuses = { isolated: 'Van cấp đang cô lập', forward: 'Nước vào bình', reverse: 'DÒNG NGƯỢC về phía nguồn', blocked_reverse: 'Van chặn dòng ngược', closed: 'Van không mở / không đủ chênh áp' };
       document.getElementById('solar-inlet-readout').textContent = solarStatuses[metrics.solarInletStatus] + '. Áp trước van: ' + metrics.solarFeedBar.toFixed(3) + ' bar; phía bình: ' + metrics.solarTankBar.toFixed(3) + ' bar; Q có dấu (+ vào / − ngược): ' + metrics.solarInletFlowLpm.toFixed(1) + ' L/phút (lưu lượng tức thời lý tưởng).';
       document.getElementById('solar-inlet-check-box').setAttribute('stroke', metrics.solarInletReverse ? '#dc2626' : '#0369a1');

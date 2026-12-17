@@ -36,3 +36,11 @@ ZIP: D:/leethanhhai/Docker_Cloud/BomTangApProject-before-hydraulics-20261217-112
 SHA-256: 0436486DEF6BA9DD7012512A175E6161839BBD27CDCCA5D28B5C426CF8C93A61.
 
 Giải nén vào thư mục mới hoặc tạo worktree tại v0.2.1 để xem bản trước sửa. Tag v0.3.0 lưu mô hình cân bằng ống hơi, van cấp NLMT và đường ống vuông góc.
+
+## Bản sao trước bổ sung mô phỏng chuyển tiếp v0.4.0
+
+ZIP: `D:/leethanhhai/Docker_Cloud/BomTangApProject-before-transient-20261217-115223.zip`.
+
+SHA-256: `22102D83669AA05508E27DB60D073E2E5D19A2800C21EACDA4EFF5B25A5E462D`.
+
+Đây là bản sao ngoài repo được tạo trước khi sửa mã; giải nén vào thư mục mới để review/khôi phục, không giải nén đè lên working tree hiện tại.

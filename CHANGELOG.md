@@ -1,5 +1,11 @@
 # Lịch sử thay đổi
 
+## v0.4.0 — 17/12/2026
+
+- Bổ sung mô phỏng chuyển tiếp cột nước/túi khí khi bơm bật, tắt chuyển sang bypass và bật lại; hiển thị hút khí, áp tại vòi và tràn theo thời gian.
+- Thêm lớp hiển thị cột nước/khí động trên SVG, nút chạy chu kỳ và đặt lại; giữ mô hình cân bằng v0.3.0 làm trạng thái tĩnh.
+- Thêm kiểm thử Node cho hai pha bơm/bypass và kiểm tra Chrome cho chu kỳ giao diện; ghi rõ giới hạn minh họa, chưa hiệu chỉnh số đo hiện trường.
+
 ## v0.3.0 — 17/12/2026
 
 - Bổ sung cân bằng cột nước/túi khí ống hơi lạnh, ngưỡng hút khí, tràn miệng hở và ghép tải nguồn bơm.

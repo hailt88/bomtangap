@@ -1,6 +1,6 @@
-# Mô hình thủy lực minh họa v0.3.0
+# Mô hình thủy lực minh họa v0.4.0
 
-Phép tính mới nằm trong `assets/js/hydraulics.js`, được `model.js` gọi sau phép tính nhánh lạnh cũ. Không dùng hệ số giảm lưu lượng cố định chỉ vì van hơi đóng. Đây là mô hình cân bằng, không giải quá trình quá độ theo thời gian hoặc mức nước/cạn bồn.
+Phép tính cân bằng nằm trong `assets/js/hydraulics.js`, được `model.js` gọi sau phép tính nhánh lạnh cũ. Không dùng hệ số giảm lưu lượng cố định chỉ vì van hơi đóng. Trạng thái tĩnh vẫn là mô hình cân bằng; phần chuyển tiếp minh họa theo thời gian được mô tả ở mục riêng bên dưới và không mô phỏng mức nước/cạn của bồn chính.
 
 ## Mốc và giả định
 
@@ -35,6 +35,16 @@ Q_tràn = 0,62 × A_miệng × √(2g × max(P_nút/0,0981 − H_miệng, 0))
 Đây là xấp xỉ lỗ thoát, chưa tính ma sát dọc nhánh hơi/co/van. Khi tràn, giải lại áp nút với tổng nhu cầu vòi + tràn. Nguồn bơm dùng đường gần đúng neo ở điểm hoạt động cũ, độ dốc relay/inverter 0,38/Qmax hoặc 0,12/Qmax; tổng lưu lượng tối đa giới hạn Qmax. Đây là lựa chọn minh họa, chưa phải đường H–Q Awashi đo được. Tràn cũng là nhu cầu nước nên có thể làm bơm đang chờ phải chạy.
 
 Van tốt và miệng khóa kín có thể cho **cùng áp vòi ở cân bằng**: nhánh hơi là nhánh cụt, không có dòng nước thoát liên tục. Khác biệt nằm ở mức nước/áp khí và lượng khí nạp khi cân bằng. Không tự gán “khóa hơi làm giảm X% nước”. Bypass từ bồn thông khí bình thường không mặc nhiên cần hút khí liên tục.
+
+## Mô phỏng chuyển tiếp khi đóng/mở bơm
+
+Nút **Chạy chu kỳ BẬT → TẮT → BẬT** trong trang mô phỏng gọi `createColdVentTransient()` và `stepColdVentTransient()` ở `assets/js/hydraulics.js`. Chu kỳ gồm ba pha, mỗi pha 4 giây:
+
+1. Bơm bật: áp tại nút tăng, cột nước dâng trong ống hơi; khí bị nén và van hút khí đóng.
+2. Bypass tự chảy: bơm tắt, áp nút giảm; cột nước hạ, túi khí giãn. Với `check_air`, van Ø27 nạp phần khí tương đương khi áp âm vượt ngưỡng.
+3. Bơm bật lại: cột nước và áp khí tiến dần về trạng thái bơm.
+
+Đây là mô phỏng minh họa dạng đáp ứng bậc một (hằng số thời gian khoảng 0,55 giây khi bơm và 0,95 giây khi bypass), không phải mô hình va đập nước, lưu lượng khí thực hay số đo hiện trường. Mỗi lần chạy bắt đầu từ cột nước bằng `tankHeightM`; không lưu lịch sử giữa các lần chạy. Miệng hở vẫn tính khả năng tràn, còn van khóa kín không được phép tự hút khí.
 
 ## Van một chiều cấp NLMT Ø27
 

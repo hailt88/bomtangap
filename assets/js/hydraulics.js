@@ -52,13 +52,89 @@ function solveColdVent(state, base) {
     : airIntake ? 'admitting_air' : 'check_closed';
   const pipeLossFactor = state.pipeDiameterMm === 27 ? 0.18 : state.pipeDiameterMm === 34 ? 0.08 : 0.04;
   return {
-    pAfterPumpNode: nodeBar,
+    pAfterPumpNode: nodeBar, ventDriveBar: base.pAfterPumpNode,
     wcColdBar: Math.max(0, nodeBar - coldFlowLpm / 40 * pipeLossFactor),
     coldFlowLpm, ventOverflowing: overflowLpm > 1e-6, ventOverflowLpm: overflowLpm,
     ventHeightM: height, ventWaterM: waterM, ventGasBar: gasBar,
     ventTipWetBar: nodeBar - WATER_BAR_PER_M * height,
     ventAirAdmissionLitres: airAdmissionLitres, ventAirIntake: airIntake, ventStatus: status
   };
+}
+
+// First-order transient approximation used by the browser demo. It intentionally
+// keeps the source pressure/flow from calculateMetrics and only advances the
+// water/air column inside the cold vent branch.
+function createColdVentTransient(state) {
+  const height = state.tankHeightM + state.ventAboveTankM;
+  const area = Math.PI * (state.ventInnerDiameterMm / 1000) ** 2 / 4;
+  const initialGasVolumeM3 = area * state.ventAboveTankM;
+  return {
+    active: false, elapsedS: 0, waterM: state.tankHeightM, gasBar: 0,
+    ventHeightM: height, initialGasVolumeM3, airAdmissionLitres: 0,
+    airAdmissionLpm: 0, ventOverflowLpm: 0, ventOverflowing: false,
+    pNodeBar: 0, wcColdBar: 0, coldFlowLpm: 0,
+    ventStatus: state.coldVentMode === 'open' ? 'open_dry' : 'check_closed',
+    phase: 'pump_on', pumpPower: state.pumpPower
+  };
+}
+
+function stepColdVentTransient(state, transient, base, dtSeconds) {
+  const dt = Math.max(0, Math.min(0.25, Number(dtSeconds) || 0));
+  const height = state.tankHeightM + state.ventAboveTankM;
+  const area = Math.PI * (state.ventInnerDiameterMm / 1000) ** 2 / 4;
+  const mouthArea = Math.PI * (state.ventMouthInnerMm / 1000) ** 2 / 4;
+  const initialGasVolumeM3 = area * state.ventAboveTankM;
+  const driveBar = Math.max(0, Number(base.ventDriveBar ?? base.pAfterPumpNode) || 0);
+  const sealedGasAt = h => ATM_BAR * initialGasVolumeM3 / Math.max(area * (height - h), 1e-12) - ATM_BAR;
+  let targetWaterM = Math.min(height, Math.max(0, driveBar / WATER_BAR_PER_M));
+  let targetGasBar = 0;
+  let targetOverflowLpm = 0;
+  let targetStatus = state.coldVentMode === 'open' ? 'open_dry' : 'check_closed';
+
+  if (state.coldVentMode === 'open') {
+    targetOverflowLpm = 0.62 * mouthArea * Math.sqrt(2 * 9.81 * Math.max(0, driveBar / WATER_BAR_PER_M - height)) * 60000;
+    targetStatus = targetOverflowLpm > 1e-6 ? 'overflow' : 'open_dry';
+  } else {
+    targetWaterM = bisect(h => sealedGasAt(h) + WATER_BAR_PER_M * h - driveBar, 0, height * (1 - 1e-9));
+    targetGasBar = sealedGasAt(targetWaterM);
+    if (state.coldVentMode === 'check_air' && targetGasBar < -state.ventCrackingBar) {
+      targetGasBar = -state.ventCrackingBar;
+      targetWaterM = Math.max(0, Math.min(height, (driveBar - targetGasBar) / WATER_BAR_PER_M));
+      targetStatus = 'admitting_air';
+    } else if (state.coldVentMode === 'closed') {
+      targetStatus = 'sealed';
+    }
+  }
+
+  const tau = (base.pumpRunning || base.pumpStandbyPressurized) ? 0.55 : 0.95;
+  const alpha = dt === 0 ? 0 : 1 - Math.exp(-dt / tau);
+  const previousWaterM = Math.max(0, Math.min(height, transient.waterM));
+  transient.waterM = previousWaterM + (targetWaterM - previousWaterM) * alpha;
+  transient.gasBar = state.coldVentMode === 'open'
+    ? 0
+    : (targetGasBar + (transient.gasBar - targetGasBar) * (1 - alpha));
+  if (state.coldVentMode === 'check_air' && transient.gasBar < -state.ventCrackingBar) transient.gasBar = -state.ventCrackingBar;
+  const fallenM = Math.max(0, previousWaterM - transient.waterM);
+  const airLitres = state.coldVentMode === 'check_air' ? fallenM * area * 1000 : 0;
+  transient.airAdmissionLitres += airLitres;
+  transient.airAdmissionLpm = dt > 0 ? airLitres * 60 / dt : 0;
+  const pressureBar = state.coldVentMode === 'open' ? WATER_BAR_PER_M * transient.waterM : transient.gasBar + WATER_BAR_PER_M * transient.waterM;
+  const referenceBar = Math.max(driveBar, 1e-6);
+  const flowScale = Math.sqrt(Math.max(0, pressureBar) / referenceBar);
+  transient.coldFlowLpm = Math.min(base.maxLpm, Math.max(0, (base.coldFlowLpm || 0) * flowScale));
+  transient.ventOverflowLpm = state.coldVentMode === 'open'
+    ? targetOverflowLpm * Math.min(1, transient.waterM / Math.max(targetWaterM, 1e-6))
+    : 0;
+  transient.ventOverflowing = transient.ventOverflowLpm > 1e-6;
+  transient.pNodeBar = pressureBar;
+  const pipeLossFactor = state.pipeDiameterMm === 27 ? 0.18 : state.pipeDiameterMm === 34 ? 0.08 : 0.04;
+  transient.wcColdBar = Math.max(0, pressureBar - transient.coldFlowLpm / 40 * pipeLossFactor);
+  transient.ventHeightM = height;
+  transient.initialGasVolumeM3 = initialGasVolumeM3;
+  transient.ventStatus = transient.ventOverflowing ? 'overflow' : (state.coldVentMode === 'open' ? 'open_dry' : targetStatus);
+  transient.pumpPower = state.pumpPower;
+  transient.airAdmissionLpm = Math.max(0, transient.airAdmissionLpm);
+  return transient;
 }
 
 function evaluateSolarInlet(state, feedBar) {

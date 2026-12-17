@@ -85,3 +85,32 @@ test('finite nonnegative cold metrics over pump/bypass/vent/fixtures matrix', ()
       assert.ok(m.ventWaterM < m.ventHeightM+1e-6);
     }
 });
+
+test('transient pump on raises the cold column, then bypass lowers it and admits air', () => {
+  const context = vm.createContext({});
+  vm.runInContext(source + '\nObject.assign(globalThis, { state, calculateMetrics, createColdVentTransient, stepColdVentTransient });', context);
+  const state = context.state;
+  const transient = context.createColdVentTransient(state);
+  const pumpBase = context.calculateMetrics(state);
+  for (let i = 0; i < 30; i++) context.stepColdVentTransient(state, transient, pumpBase, 0.1);
+  const pumpWater = transient.waterM;
+  assert.ok(pumpWater > state.tankHeightM, 'pump should lift water into the vent riser');
+  Object.assign(state, { pumpPower: false });
+  const bypassBase = context.calculateMetrics(state);
+  for (let i = 0; i < 50; i++) context.stepColdVentTransient(state, transient, bypassBase, 0.1);
+  assert.ok(transient.waterM < pumpWater, 'bypass should lower the water column');
+  assert.ok(transient.airAdmissionLitres > 0, 'check-air branch should admit air while the column falls');
+  assert.ok(transient.gasBar >= -state.ventCrackingBar - 1e-9);
+});
+
+test('transient open vent reports overflow without non-finite values', () => {
+  const context = vm.createContext({});
+  vm.runInContext(source + '\nObject.assign(globalThis, { state, calculateMetrics, createColdVentTransient, stepColdVentTransient });', context);
+  const state = context.state;
+  state.coldVentMode = 'open';
+  const transient = context.createColdVentTransient(state);
+  const base = context.calculateMetrics(state);
+  for (let i = 0; i < 40; i++) context.stepColdVentTransient(state, transient, base, 0.1);
+  assert.ok(transient.ventOverflowLpm > 0);
+  for (const value of Object.values(transient)) if (typeof value === 'number') assert.ok(Number.isFinite(value));
+});

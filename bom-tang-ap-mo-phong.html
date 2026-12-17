@@ -292,6 +292,9 @@
             <g id="cold-vent-system" data-main-mm="34" data-mouth-mm="27" data-air-direction="outside-to-riser">
               <path id="cold-vent-riser" d="M 240 310 L 240 48 Q 240 36 252 36 L 325 36" fill="none" stroke="#1e3a5f" stroke-width="15" />
               <path d="M 240 310 L 240 48 Q 240 36 252 36 L 325 36" fill="none" stroke="#e2edf8" stroke-width="9.5" />
+              <rect id="cold-vent-gas-zone" x="235" y="36" width="10" height="0" fill="#bfdbfe" fill-opacity="0.7" />
+              <rect id="cold-vent-water-column" x="235" y="310" width="10" height="0" fill="#38bdf8" fill-opacity="0.85" />
+              <line id="cold-vent-water-level" x1="228" y1="310" x2="252" y2="310" stroke="#0369a1" stroke-width="2" stroke-dasharray="3 2" />
               <path id="cold-vent-reducer" d="M 325 29 L 342 32 L 342 40 L 325 43 Z" fill="#cbd5e1" stroke="#0f294a" stroke-width="2" />
               <path d="M 342 36 L 450 36" fill="none" stroke="#1e3a5f" stroke-width="10" />
               <path d="M 342 36 L 450 36" fill="none" stroke="#e2edf8" stroke-width="5" />
@@ -794,6 +797,15 @@
             <input id="input-vent-cracking" type="number" min="0" max="0.2" step="0.001" value="0.005" onchange="updateHydraulicControls()" class="bg-slate-800 w-24 p-1 rounded" />
           </label>
           <p id="vent-readout" class="text-slate-300 leading-relaxed" aria-live="polite"></p>
+          <div class="border border-sky-800/60 rounded-lg p-2 space-y-2 bg-sky-950/20">
+            <p class="font-semibold text-sky-200">Mô phỏng chuyển tiếp cột nước / túi khí</p>
+            <p class="text-slate-400">Chu kỳ minh họa: 4 s bơm bật → 4 s bypass tự chảy → 4 s bơm bật lại.</p>
+            <div class="flex gap-2">
+              <button id="btn-vent-cycle" onclick="startVentCycle()" class="flex-1 py-1.5 px-2 rounded-lg bg-sky-700 text-white font-semibold hover:bg-sky-600">Chạy chu kỳ BẬT → TẮT → BẬT</button>
+              <button id="btn-vent-reset" onclick="resetVentDynamics()" class="py-1.5 px-3 rounded-lg border border-slate-600 text-slate-200 hover:bg-slate-800">Đặt lại</button>
+            </div>
+            <p id="vent-dynamic-readout" class="text-sky-100 leading-relaxed" aria-live="polite"></p>
+          </div>
           <details>
             <summary class="cursor-pointer text-sky-300">So sánh bơm / bypass và 3 chế độ miệng hơi</summary>
             <p class="my-2 text-slate-400">Giữ thông số, van tổng và vòi hiện tại; mở van hút/xả/bypass, van bypass tốt.</p>
