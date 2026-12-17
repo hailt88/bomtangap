@@ -1,6 +1,6 @@
 # Mô phỏng hệ thống bơm tăng áp
 
-Mô phỏng tương tác hệ thống cấp nước, bơm và bypass bằng HTML/JavaScript thuần. Phiên bản: v0.2.0.
+Mô phỏng tương tác hệ thống cấp nước, bơm và bypass bằng HTML/JavaScript thuần. Phiên bản: v0.2.1.
 
 Mở `bom-tang-ap-mo-phong.html` bằng trình duyệt. Cần mạng để tải Tailwind CDN và Google Fonts. Không cần cài dependency để mở trang.
 
@@ -26,5 +26,7 @@ Mở `bom-tang-ap-mo-phong.html` bằng trình duyệt. Cần mạng để tải
 ## Trạng thái
 
 BOSS đã xác nhận Awashi ASm-150; NLMT trước bơm, ống hơi hở; chính/bypass Ø34, cấp NLMT giảm Ø34 → Ø27, nóng xuống Ø27. Chỉ minh họa, không mô phỏng mức bồn/cạn nước. Áp và lưu lượng còn là giả định; xem [thông tin còn thiếu](docs/can-xac-nhan.md).
+
+Giữ ống thông khí nhánh lạnh Ø34 cao hơn đỉnh bồn chính; đầu trên co ngang Ø34, giảm Ø34 → Ø27 ngay trước van một chiều Ø27 nằm ngang. Chiều van cho khí ngoài đi vào ống, chặn nước thoát ra. Đường thoát hơi riêng của bình NLMT vẫn để hở. Chưa chốt số đo khoảng cao thực tế.
 
 Repo: https://github.com/hailt88/bomtangap

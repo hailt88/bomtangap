@@ -15,7 +15,8 @@
       bypassCheckFault: false, // false = normal tight seal, true = stuck open / leaking flap
 
       // Special configurations
-      ventMode: 'open', // 'check_air' | 'closed' | 'open'
+      ventMode: 'open', // Separate NLMT vent, unchanged
+      coldVentMode: 'check_air', // 'check_air' | 'closed' | 'open'
       bypassValveType: 'swing', // 'swing' (0.10 bar) | 'spring' (0.45 bar)
       hotBooster: false,
 
@@ -155,7 +156,7 @@ function calculateMetrics(state) {
 }
 
 // Confirmed site topology. Pump performance remains illustrative.
-const siteConfig = Object.freeze({ pumpName: 'Awashi ASm-150', mainMm: 34, bypassMm: 34, hotMm: 27, ventMode: 'open' });
+const siteConfig = Object.freeze({ pumpName: 'Awashi ASm-150', mainMm: 34, bypassMm: 34, hotMm: 27, ventMode: 'open', coldVentMode: 'check_air', coldVentMainMm: 34, coldVentMouthMm: 27, coldVentAboveTank: true });
 function applyScenarioState(state, scenario) {
   const scenarios = {
     normal: {}, power_outage: { pumpPower: false },
@@ -166,7 +167,7 @@ function applyScenarioState(state, scenario) {
   if (!Object.hasOwn(scenarios, scenario)) throw new Error('Unknown scenario: ' + scenario);
   Object.assign(state, { scenario, vSupply: true, vMain: true, yFilterClean: true, vHotIn: true,
     vPumpIn: true, vPumpOut: true, vBypassIso: true, bypassCheckFault: false,
-    pumpPower: true, ventMode: siteConfig.ventMode }, scenarios[scenario]);
+    pumpPower: true, ventMode: siteConfig.ventMode, coldVentMode: siteConfig.coldVentMode }, scenarios[scenario]);
 }
 function setCustomPump(state, pressure, flow) {
   if (pressure === state.pumpTargetBar && flow === state.pumpMaxFlowM3h) return;
@@ -184,6 +185,8 @@ function getBomRows(state) {
     { item: '4. Trục cấp lạnh', spec: 'Trục mô phỏng Ø' + size + '; nhánh bơm/bypass Ø34' + (size === 34 ? '' : '; cần chuyển cỡ Ø34 ↔ Ø' + size) },
     { item: '5. Nhánh NLMT', spec: 'Lấy nước trước bơm; giảm Ø34 → Ø27 ở đầu cấp vào; đường nóng xuống Ø27; van nóng và phụ kiện Ø27. ' + vent }
   ];
-  if (state.hotBooster) rows.push({ item: '6. Bơm nóng tùy chọn', spec: 'Phương án mô phỏng; thông số và khả năng dùng với bình cần xác minh riêng' });
+  const coldVent = { check_air: 'Van 1 chiều Ø27 nằm ngang; chiều khí từ ngoài vào ống, chặn nước ra', closed: 'Miệng thông khí lạnh đóng (tình huống thử)', open: 'Miệng thông khí lạnh hở, tháo van (tình huống thử)' }[state.coldVentMode];
+  rows.push({ item: '6. Thông khí nhánh lạnh', spec: 'Giữ ống đứng Ø34 và co ngang Ø34; giảm Ø34 → Ø27 ngay trước van Ø27; đầu trên cao hơn đỉnh bồn chính. ' + coldVent });
+  if (state.hotBooster) rows.push({ item: '7. Bơm nóng tùy chọn', spec: 'Phương án mô phỏng; thông số và khả năng dùng với bình cần xác minh riêng' });
   return rows;
 }

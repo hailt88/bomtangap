@@ -43,12 +43,13 @@ test('scenarios reset valves and faults but retain selected equipment and demand
     state.fixtures.washer = true;
     globalThis.snapshots = [];
     for (const name of ['normal', 'power_outage', 'pump_maint', 'bypass_leak', 'bypass_maint']) {
-      Object.assign(state, { vSupply: false, yFilterClean: false, ventMode: 'closed' });
+      Object.assign(state, { vSupply: false, yFilterClean: false, ventMode: 'closed', coldVentMode: 'closed' });
       applyScenarioState(state, name); snapshots.push(JSON.parse(JSON.stringify(state)));
     }`, context);
   for (const s of context.snapshots) {
     assert.equal(s.vSupply, true); assert.equal(s.yFilterClean, true);
     assert.equal(s.ventMode, 'open'); assert.equal(s.pumpTargetBar, 3);
+    assert.equal(s.coldVentMode, 'check_air');
     assert.equal(s.pumpModelName, 'Bơm tùy chỉnh'); assert.equal(s.fixtures.washer, true);
   }
   assert.equal(context.snapshots[1].pumpPower, false);
@@ -77,4 +78,25 @@ test('BOM preserves confirmed branches and includes transitions for alternate ri
   assert.match(text, /lò xo/); assert.match(text, /Ø34 ↔ Ø42/);
   assert.match(text, /Ø34 → Ø27/); assert.match(text, /Ống hơi NLMT để hở/);
   assert.doesNotMatch(text, /80°C|Hmax|Delfino/);
+});
+
+test('cold vent retains Ø34 to reducer and independent Ø27 intake above tank', () => {
+  const context = vm.createContext({});
+  vm.runInContext(source + `
+    globalThis.config = siteConfig;
+    globalThis.rows = getBomRows(state);
+    globalThis.defaults = JSON.parse(JSON.stringify(state));
+    state.coldVentMode = 'closed';
+    globalThis.trialRows = getBomRows(state);`, context);
+  assert.equal(context.config.coldVentMainMm, 34);
+  assert.equal(context.config.coldVentMouthMm, 27);
+  assert.equal(context.config.coldVentAboveTank, true);
+  assert.equal(context.defaults.ventMode, 'open');
+  assert.equal(context.defaults.coldVentMode, 'check_air');
+  const coldRow = context.rows.find(row => row.item.startsWith('6.'));
+  assert.match(coldRow.spec, /ống đứng Ø34 và co ngang Ø34/);
+  assert.match(coldRow.spec, /giảm Ø34 → Ø27 ngay trước van Ø27/);
+  assert.match(coldRow.spec, /từ ngoài vào ống, chặn nước ra/);
+  assert.match(coldRow.spec, /cao hơn đỉnh bồn chính/);
+  assert.match(context.trialRows.find(row => row.item.startsWith('5.')).spec, /Ống hơi NLMT để hở/);
 });

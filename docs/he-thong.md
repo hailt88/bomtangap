@@ -10,6 +10,8 @@ Hệ thống được thiết kế gồm 4 cụm chính phối hợp chặt ch�
 3. **Ống thông hơi NLMT:** Hiện trạng để hở, thuộc nhánh NLMT lấy nước trước bơm. Bản mô phỏng thể hiện riêng với trục lạnh sau bơm.
 4. **Cụm van 1 chiều đường nước nóng ra NLMT:** Lắp ngay tại đầu ra (`ty 27 ren ngoài`) của bình NLMT để chống nước lạnh/nước áp lực cao chảy ngược vào bình, bảo vệ ruột bình và ổn định nhiệt độ nước cấp.
 
+5. **Thông khí nhánh lạnh:** Giữ ống thông khí nhánh lạnh Ø34 cao hơn đỉnh bồn chính; đầu trên co ngang Ø34, giảm Ø34 → Ø27 ngay trước van một chiều Ø27 nằm ngang. Chiều van cho khí ngoài đi vào ống, chặn nước thoát ra. Đường thoát hơi riêng của bình NLMT vẫn để hở. Chưa chốt số đo khoảng cao thực tế.
+
 ---
 
 ## 2. Danh mục thiết bị & phụ kiện cần thiết
@@ -19,7 +21,8 @@ Hệ thống được thiết kế gồm 4 cụm chính phối hợp chặt ch�
 | :-: | :--- | :--- | :--- |
 | 1 | **Máy bơm tăng áp** | **Awashi ASm-150** (150W, bơm điện tử thông minh, *lưu ý: không phải bơm biến tần thực thụ*) | Đặt trên cụm đường cấp chính để tăng áp cho hệ thống nước gia đình |
 | 2 | **Van 1 chiều lá lật đồng** (Đường nước nóng ra) | **MIHA DN20 (phi 27 - 3/4")**, chịu nhiệt tới **120°C**, PN16 | Lắp tại đầu ra nước nóng của bình NLMT |
-| 3 | **Ống hơi NLMT** | Để hở theo hiện trạng BOSS xác nhận | Không đưa van hút khí vào danh mục hiện trạng |
+| 3 | **Ống hơi NLMT** | Để hở theo hiện trạng BOSS xác nhận | Giữ riêng với thông khí nhánh lạnh |
+| 4 | **Thông khí nhánh lạnh** | Ống/co ngang Ø34, giảm Ø34 → Ø27, van một chiều Ø27 nằm ngang | Đầu trên cao hơn đỉnh bồn chính; khí từ ngoài vào ống, chặn nước ra |
 
 ### 2.2. Phụ kiện cơ khí & vật tư lắp đặt (Cụm đường nước nóng ra)
 | STT | Phụ kiện / Vật tư | Quy cách | Ghi chú |

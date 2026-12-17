@@ -16,7 +16,7 @@
       }
 
       applyScenarioState(state, scen);
-      document.getElementById('select-vent-mode').value = state.ventMode;
+      document.getElementById('select-vent-mode').value = state.coldVentMode;
 
       runSimulation();
     }
@@ -36,14 +36,14 @@
 
     function cycleVentMode() {
       const order = ['check_air', 'closed', 'open'];
-      const idx = order.indexOf(state.ventMode);
-      state.ventMode = order[(idx + 1) % order.length];
-      document.getElementById('select-vent-mode').value = state.ventMode;
+      const idx = order.indexOf(state.coldVentMode);
+      state.coldVentMode = order[(idx + 1) % order.length];
+      document.getElementById('select-vent-mode').value = state.coldVentMode;
       runSimulation();
     }
 
     function onSelectVentChange() {
-      state.ventMode = document.getElementById('select-vent-mode').value;
+      state.coldVentMode = document.getElementById('select-vent-mode').value;
       runSimulation();
     }
 
@@ -323,26 +323,14 @@
         btnBypassIso.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold border border-amber-500/50 bg-amber-600/25 text-amber-200 transition';
       }
 
-      // Vent Pipe Visuals
-      const ventBadge = document.getElementById('vent-mode-badge');
-      const ventText = document.getElementById('vent-mode-text');
-      const ventOverflowSpray = document.getElementById('vent-overflow-spray');
-      const ventAirIntake = document.getElementById('vent-air-intake');
-
-      if (state.ventMode === 'check_air') {
-        ventBadge.setAttribute('fill', '#0284c7');
-        ventText.textContent = 'VAN 1 CHIỀU HÚT KHÍ';
-      } else if (state.ventMode === 'closed') {
-        ventBadge.setAttribute('fill', '#d97706');
-        ventText.textContent = 'KHÓA TAY ĐÓNG KÍN';
-      } else {
-        ventBadge.setAttribute('fill', '#dc2626');
-        ventText.textContent = 'MỞ HỞ HOÀN TOÀN';
-      }
-
-      ventOverflowSpray.classList.toggle('hidden', !ventOverflowing);
-      const showAirIntake = hotFlowLpm > 0 && state.ventMode !== 'closed';
-      ventAirIntake.classList.toggle('hidden', !showAirIntake);
+      // Cold vent control is independent of the permanently open NLMT vent.
+      const ventBadge = document.getElementById('cold-vent-mode-badge');
+      const ventText = document.getElementById('cold-vent-mode-text');
+      const ventLabels = { check_air: 'HÚT KHÍ · CHẶN NƯỚC RA', closed: 'THỬ: MIỆNG LẠNH ĐÓNG', open: 'THỬ: MIỆNG LẠNH HỞ' };
+      ventText.textContent = ventLabels[state.coldVentMode];
+      ventBadge.setAttribute('fill', state.coldVentMode === 'check_air' ? '#0284c7' : '#d97706');
+      const coldGravityFlow = !pumpRunning && !pumpStandbyPressurized && bypassCheckOpen && coldFlowLpm > 0;
+      document.getElementById('cold-vent-air-intake').classList.toggle('hidden', !coldGravityFlow || state.coldVentMode === 'closed');
 
       // Optional Hot Water Booster visual
       const hotPumpSvg = document.getElementById('hot-pump-svg-group');
@@ -394,7 +382,6 @@
 
       const riserColor = pumpRunning ? '#1d4ed8' : '#0284c7';
       setStreamState('stream-to-wc', coldFlowLpm, riserColor);
-      setStreamState('stream-vent-overflow', ventOverflowing ? 25 : 0, '#ef4444');
 
       setStreamState('stream-hot-in', (state.vMain && state.vHotIn) ? hotFlowLpm : 0, '#0284c7');
       setStreamState('stream-hot-out', hotFlowLpm, '#ea580c');
@@ -478,8 +465,11 @@
 
       cards.push({ type: 'info', title: state.pumpModelName + ' — kết quả minh họa',
         desc: 'Đầu vào: ' + state.pumpTargetBar + ' bar, ' + state.pumpMaxFlowM3h + ' m³/h. Áp lạnh mô phỏng tại vòi: ' + m.wcColdBar + ' bar. Chưa đối chiếu đường đặc tính bơm thực tế.' });
-      cards.push({ type: state.ventMode === 'closed' ? 'warning' : 'info', title: 'Ống hơi NLMT: ' + (state.ventMode === 'open' ? 'để hở (hiện trạng)' : 'tình huống thử'),
-        desc: 'NLMT lấy nước trước bơm. Mô hình không suy ra trào ống hơi từ áp bơm lạnh; tình huống van đóng/hút khí không phải hướng dẫn thay đổi lắp đặt.' });
+      cards.push({ type: state.coldVentMode === 'check_air' ? 'info' : 'warning',
+        title: 'Thông khí nhánh lạnh Ø34 → Ø27',
+        desc: 'Giữ ống Ø34 lên cao hơn đỉnh bồn chính, co ngang và giảm Ø27 nối van hút khí vào ống. Các chế độ thử chỉ đổi hình và vật tư; chưa tính cột nước trong ống hơi.' });
+      cards.push({ type: 'info', title: 'Ống hơi NLMT: giữ hở riêng',
+        desc: 'Nhánh NLMT lấy nước trước bơm; đường hơi bình nóng được giữ độc lập với thông khí nhánh lạnh.' });
 
       // 4. Hot vs Cold Water Pressure Balance
       const diff = m.wcColdBar - m.hotOutBar;

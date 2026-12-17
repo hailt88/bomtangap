@@ -13,7 +13,13 @@ const assert = require('node:assert/strict');
     await page.goto(pathToFileURL(path.resolve('bom-tang-ap-mo-phong.html')).href);
     await page.waitForFunction(() => document.querySelector('#plate-model').textContent.includes('Awashi'));
     await page.evaluate(() => document.fonts.ready);
-    assert.equal(await page.locator('#select-vent-mode').inputValue(), 'open');
+    assert.equal(await page.locator('#select-vent-mode').inputValue(), 'check_air');
+    assert.equal(await page.locator('#cold-vent-system').getAttribute('data-main-mm'), '34');
+    assert.equal(await page.locator('#cold-vent-system').getAttribute('data-mouth-mm'), '27');
+    const ventBox = await page.locator('#cold-vent-check-node').boundingBox();
+    const tankBox = await page.locator('#main-tank-body').boundingBox();
+    assert.ok(ventBox.y + ventBox.height < tankBox.y, 'Cold vent mouth must be above main tank top');
+    const solarMarkup = await page.locator('#solar-vent-open').innerHTML();
     const report = [];
     const output = process.env.VISUAL_OUTPUT || require('node:os').tmpdir();
     fs.mkdirSync(output, { recursive: true });
@@ -41,6 +47,14 @@ const assert = require('node:assert/strict');
       }
     }
     await page.locator('#preset-450').click();
+    for (const value of ['open', 'closed', 'check_air']) {
+      await page.locator('#select-vent-mode').selectOption(value);
+      assert.equal(await page.locator('#solar-vent-open').innerHTML(), solarMarkup, 'Cold control must not alter solar vent');
+    }
+    await page.locator('#cold-vent-check-node').click();
+    assert.equal(await page.locator('#select-vent-mode').inputValue(), 'closed');
+    await page.locator('#btn-scen-normal').click();
+    assert.equal(await page.locator('#select-vent-mode').inputValue(), 'check_air');
     await page.locator('#slider-pump-bar').fill('3.5');
     await page.locator('#slider-pump-bar').dispatchEvent('input');
     assert.match(await page.locator('#plate-model').textContent(), /Bơm tùy chỉnh/);

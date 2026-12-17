@@ -6,10 +6,11 @@ BOSS xác nhận ngày 17/12/2026:
 | --- | --- | --- |
 | CFG-01 | Bơm Awashi ASm-150. | Đã cập nhật tên; chưa có nhãn máy xác minh hiệu năng/đầu nối. |
 | CFG-02 | NLMT cấp trước bơm, ống hơi hở. | Đã vẽ riêng ống hơi NLMT và bỏ ảnh hưởng sai lên áp bơm lạnh. |
+| CFG-03 | Giữ ống thông khí nhánh lạnh Ø34 cao hơn đỉnh bồn chính; đầu trên co ngang Ø34, giảm Ø34 → Ø27 ngay trước van một chiều Ø27 nằm ngang. Chiều van cho khí ngoài đi vào ống, chặn nước thoát ra. Đường thoát hơi riêng của bình NLMT vẫn để hở. Chưa chốt số đo khoảng cao thực tế. | BOSS duyệt wireframe, đã khôi phục trên sơ đồ và bổ sung vật tư/cấu hình riêng với NLMT. |
 | SIM-01 | Chỉ minh họa, không mô phỏng mức bồn/cạn nước. | Đã chốt; van cấp vào bồn chỉ đổi dòng cấp trên hình. |
 | SIM-02 | Chính/bypass 34; cấp NLMT giảm 34 → 27, nóng xuống 27. | Vật tư đã đồng bộ. Chọn thử cỡ ống áp dụng riêng trục lạnh; khác 34 sẽ hiển thị chuyển cỡ. |
 | SIM-03 | Chỉnh áp/lưu lượng dùng tên bơm tùy chỉnh. | Đã bỏ suy tên/công suất từ áp × lưu lượng. Giữ công nghệ và công suất preset; ghi rõ công suất preset. |
-| SIM-04 | Kịch bản đặt lại van, lọc, sự cố; giữ thiết bị, hình học, vòi và bơm nóng tùy chọn. | Đã thực hiện; ống hơi trở về hiện trạng hở. |
+| SIM-04 | Kịch bản đặt lại van, lọc, sự cố; giữ thiết bị, hình học, vòi và bơm nóng tùy chọn. | Đã thực hiện; thông khí lạnh trở về chế độ van hút khí Ø27, ống hơi NLMT vẫn hở riêng. |
 | UI-01 | Nhãn bypass, WC, nước nóng, rắc-co chồng nhau. | Đã tách vị trí, kiểm tra 5 kịch bản ở viewport 1440/390 px bằng Chrome headless. |
 
 Thông tin còn thiếu để hiệu chỉnh kỹ thuật: nhãn/tài liệu hãng Awashi ASm-150 (cột áp, lưu lượng, đầu nối, nhiệt độ và công nghệ điều khiển), model bình NLMT, thông số phụ kiện và số đo hiện trường. Mặc định 2,0 bar / 2,1 m³/h là giả định kế thừa, không phải thông số hãng đã xác minh. Hồ sơ lắp van vẫn cần đối chiếu thiết bị nếu dùng thi công. Các mục này không chặn bản minh họa. Đã bỏ chữ “ĐẠT CHUẨN” trên giao diện.

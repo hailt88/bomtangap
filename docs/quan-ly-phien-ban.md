@@ -20,3 +20,11 @@ ZIP ngoài repo: D:/leethanhhai/Docker_Cloud/BomTangApProject-before-config-2026
 SHA-256: A73CD26217EE621C91C7EC5EA62B5326A0A6F535BA489DEF3F3F9C73B826C5C1.
 
 Giải nén vào thư mục mới; hoặc tạo worktree tại tag v0.1.0 để xem bản trước cập nhật. Không giải nén đè thư mục đang làm việc. Tag v0.2.0 lưu bản cấu hình đã xác nhận và sửa nhãn.
+
+## Bản sao trước cập nhật v0.2.1
+
+ZIP: D:/leethanhhai/Docker_Cloud/BomTangApProject-before-cold-vent-20261217-111534.zip.
+
+SHA-256: 7AA8DD69AE48D4C9F6392790B27081A7050973DC8E948D50882603A683E3C4EC.
+
+Giải nén vào thư mục mới hoặc tạo worktree tại tag v0.2.0 để xem bản trước sửa. Tag v0.2.1 lưu cụm thông khí lạnh được duyệt và giữ đường hơi bình nóng.
