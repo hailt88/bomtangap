@@ -6,6 +6,7 @@
       vMain: true,
       yFilterClean: true, // true = 100% clean, false = partially clogged
       vHotIn: true,
+      vHotOut: true,
       vPumpIn: true,
       vPumpOut: true,
       vBypassIso: true,   // Newly added isolation valve on upper Bypass branch
@@ -155,14 +156,15 @@ function calculateMetrics(state) {
 
       // Open solar reservoir can still supply stored hot water when its inlet is isolated.
       if (state.hotBooster) hotOutBar = +(hotOutBar + state.pumpTargetBar * 0.92).toFixed(2);
-      if (hotFixturesActive) {
+      if (hotFixturesActive && state.vHotOut) {
           const hotDemandBase = (state.fixtures.shower ? 6 : 0) + (state.fixtures.lavabo ? 3.5 : 0);
           const hotMult = Math.sqrt(Math.max(0, hotOutBar / 1.8));
           hotFlowLpm = +(hotDemandBase * hotMult).toFixed(1);
       }
 
-
-  return { staticBar, pAfterFilter, pAfterPumpNode, wcColdBar, coldFlowLpm, hotOutBar, hotFlowLpm, bypassCheckOpen, bypassBackflowLoop, pumpRunning, pumpStandbyPressurized, ventOverflowing, activeFixtureCount, maxLpm, ...vent, ...solar };
+  return { staticBar, pAfterFilter, pAfterPumpNode, wcColdBar, coldFlowLpm, hotOutBar, hotFlowLpm,
+    hotOutCheckOpen: state.vHotOut && hotFlowLpm > 0.1, hotRouteOpen: state.vHotOut,
+    bypassCheckOpen, bypassBackflowLoop, pumpRunning, pumpStandbyPressurized, ventOverflowing, activeFixtureCount, maxLpm, ...vent, ...solar };
 }
 
 // Confirmed site topology. Pump performance remains illustrative.
@@ -175,7 +177,7 @@ function applyScenarioState(state, scenario) {
     bypass_maint: { bypassCheckFault: true, vBypassIso: false }
   };
   if (!Object.hasOwn(scenarios, scenario)) throw new Error('Unknown scenario: ' + scenario);
-  Object.assign(state, { scenario, vSupply: true, vMain: true, yFilterClean: true, vHotIn: true,
+  Object.assign(state, { scenario, vSupply: true, vMain: true, yFilterClean: true, vHotIn: true, vHotOut: true,
     vPumpIn: true, vPumpOut: true, vBypassIso: true, bypassCheckFault: false,
     pumpPower: true, ventMode: siteConfig.ventMode, coldVentMode: siteConfig.coldVentMode, solarInletCheckMode: 'good' }, scenarios[scenario]);
 }
@@ -193,7 +195,7 @@ function getBomRows(state) {
     { item: '2. Nhánh bypass', spec: 'Van 1 chiều ' + (state.bypassValveType === 'swing' ? 'lá lật' : 'lò xo') + ' Ø34 + 02 rắc-co Ø34 + van khóa Ø34' },
     { item: '3. Nhánh bơm', spec: '02 van khóa Ø34 + 02 rắc-co Ø34; đầu nối vào bơm theo kích thước thực tế' },
     { item: '4. Trục cấp lạnh', spec: 'Trục mô phỏng Ø' + size + '; nhánh bơm/bypass Ø34' + (size === 34 ? '' : '; cần chuyển cỡ Ø34 ↔ Ø' + size) },
-    { item: '5. Nhánh NLMT', spec: 'Lấy nước trước bơm; giảm Ø34 → Ø27 ở đầu cấp vào; đường nóng xuống Ø27; van một chiều đầu vào Ø27 (chiều vào bình), van một chiều đầu ra và phụ kiện Ø27. ' + vent }
+    { item: '5. Nhánh NLMT', spec: 'Lấy nước trước bơm; giảm Ø34 → Ø27 ở đầu cấp vào; đường nóng xuống Ø27; van một chiều đầu vào Ø27 (chiều vào bình), van một chiều đầu ra, van khóa đường nóng ra và phụ kiện Ø27. ' + vent }
   ];
   const coldVent = { check_air: 'Van 1 chiều Ø27 nằm ngang; chiều khí từ ngoài vào ống, chặn nước ra', closed: 'Miệng thông khí lạnh đóng (tình huống thử)', open: 'Miệng thông khí lạnh hở, tháo van (tình huống thử)' }[state.coldVentMode];
   rows.push({ item: '6. Thông khí nhánh lạnh', spec: 'Giữ ống đứng Ø34 và co ngang Ø34; giảm Ø34 → Ø27 ngay trước van Ø27; đầu trên cao hơn đỉnh bồn chính. ' + coldVent });

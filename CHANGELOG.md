@@ -1,5 +1,11 @@
 # Lịch sử thay đổi
 
+## v0.5.0 — 17/12/2026
+
+- Bổ sung trạng thái lá van mở/đóng theo chiều dòng cho van một chiều cấp NLMT, ống hơi lạnh và đường nước nóng ra.
+- Thêm van khóa đóng/mở riêng trên đường nóng ra của bình NLMT; khi khóa, dòng nóng về WC dừng nhưng cột áp bình vẫn được giữ trong mô hình.
+- Thêm kiểm thử trạng thái van và cập nhật vật tư/tài liệu; không tự chạy Playwright hoặc mở trình duyệt.
+
 ## v0.4.0 — 17/12/2026
 
 - Bổ sung mô phỏng chuyển tiếp cột nước/túi khí khi bơm bật, tắt chuyển sang bypass và bật lại; hiển thị hút khí, áp tại vòi và tràn theo thời gian.

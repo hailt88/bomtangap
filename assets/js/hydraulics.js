@@ -47,6 +47,7 @@ function solveColdVent(state, base) {
     }
   }
   const airIntake = airAdmissionLitres > 1e-6;
+  const ventCheckOpen = state.coldVentMode === 'open' || (state.coldVentMode === 'check_air' && airIntake);
   const status = state.coldVentMode === 'closed' ? 'sealed'
     : state.coldVentMode === 'open' ? (overflowLpm > 1e-6 ? 'overflow' : 'open_dry')
     : airIntake ? 'admitting_air' : 'check_closed';
@@ -57,7 +58,8 @@ function solveColdVent(state, base) {
     coldFlowLpm, ventOverflowing: overflowLpm > 1e-6, ventOverflowLpm: overflowLpm,
     ventHeightM: height, ventWaterM: waterM, ventGasBar: gasBar,
     ventTipWetBar: nodeBar - WATER_BAR_PER_M * height,
-    ventAirAdmissionLitres: airAdmissionLitres, ventAirIntake: airIntake, ventStatus: status
+    ventAirAdmissionLitres: airAdmissionLitres, ventAirIntake: airIntake,
+    ventCheckOpen, ventStatus: status
   };
 }
 
@@ -152,6 +154,7 @@ function evaluateSolarInlet(state, feedBar) {
   const flow = (forward ? 1 : reverse ? -1 : 0) * coefficient * Math.sqrt(Math.max(0, Math.abs(deltaBar) - thresholdBar));
   return { solarFeedBar: feedBar, solarTankBar: tankBar, solarInletDeltaBar: deltaBar,
     solarInletFlowLpm: flow, solarInletForward: forward, solarInletReverse: reverse,
+    solarInletCheckOpen: forward || reverse,
     solarInletStatus: !inletConnected ? 'isolated' : forward ? 'forward' : reverse ? 'reverse'
       : deltaBar < 0 && check === 'good' ? 'blocked_reverse' : 'closed' };
 }

@@ -143,6 +143,7 @@
         ventOverflowing: coldVentTransient.ventOverflowing,
         ventAirIntake: coldVentTransient.airAdmissionLpm > 1e-6,
         ventAirAdmissionLitres: coldVentTransient.airAdmissionLitres,
+        ventCheckOpen: simState.coldVentMode === 'open' || coldVentTransient.ventStatus === 'admitting_air',
         ventStatus: coldVentTransient.ventStatus
       };
       updateVisuals(metrics);
@@ -299,6 +300,7 @@
       const pressureDiff = Math.abs(wcColdBar - hotOutBar);
       document.getElementById('tele-hot-balance').textContent = !state.vHotIn
         ? 'Đang khóa Van Nước Nóng'
+        : !state.vHotOut ? 'Đang khóa Van Nóng Ra'
         : (pressureDiff > 1.2 ? `Lệch áp (${pressureDiff.toFixed(1)} bar)` : 'Cân bằng áp nóng - lạnh');
 
       // SVG Labels & Manometers
@@ -322,6 +324,7 @@
       setValveBadge('vPumpIn', state.vPumpIn);
       setValveBadge('vPumpOut', state.vPumpOut);
       setValveBadge('vBypassIso', state.vBypassIso);
+      setValveBadge('vHotOut', state.vHotOut);
 
       // Y-Filter visual
       document.getElementById('y-filter-mesh').setAttribute('stroke', state.yFilterClean ? '#0284c7' : '#dc2626');
@@ -459,6 +462,9 @@
       document.getElementById('solar-inlet-readout').textContent = solarStatuses[metrics.solarInletStatus] + '. Áp trước van: ' + metrics.solarFeedBar.toFixed(3) + ' bar; phía bình: ' + metrics.solarTankBar.toFixed(3) + ' bar; Q có dấu (+ vào / − ngược): ' + metrics.solarInletFlowLpm.toFixed(1) + ' L/phút (lưu lượng tức thời lý tưởng).';
       document.getElementById('solar-inlet-check-box').setAttribute('stroke', metrics.solarInletReverse ? '#dc2626' : '#0369a1');
       document.getElementById('solar-inlet-check-arrow').setAttribute('transform', state.solarInletCheckMode === 'reversed' ? 'rotate(180)' : 'rotate(0)');
+      setCheckFlap('solar-inlet-flap-line', metrics.solarInletCheckOpen, metrics.solarInletReverse ? -35 : 35);
+      setCheckFlap('cold-vent-flap-line', metrics.ventCheckOpen, metrics.ventAirIntake ? -35 : 35);
+      setCheckFlap('hot-check-flap-line', metrics.hotOutCheckOpen, 35);
 
       // Optional Hot Water Booster visual
       const hotPumpSvg = document.getElementById('hot-pump-svg-group');
@@ -482,6 +488,7 @@
       syncQuickBtn('quick-vPumpIn', 'Van Hút', state.vPumpIn);
       syncQuickBtn('quick-vPumpOut', 'Van Xả', state.vPumpOut);
       syncQuickBtn('quick-vHotIn', 'Van Nước Nóng', state.vHotIn);
+      syncQuickBtn('quick-vHotOut', 'Van Khóa Nóng Ra', state.vHotOut);
 
       // Update Animated Water Streams speed & visibility
       setStreamState('stream-supply', state.vSupply ? 18 : 0, '#0284c7');
@@ -514,7 +521,7 @@
 
       setStreamState('stream-hot-in', Math.abs(metrics.solarInletFlowLpm), metrics.solarInletReverse ? '#dc2626' : '#0284c7');
       document.getElementById('stream-hot-in').style.animationDirection = metrics.solarInletReverse ? 'reverse' : 'normal';
-      setStreamState('stream-hot-out', hotFlowLpm, '#ea580c');
+      setStreamState('stream-hot-out', state.vHotOut ? hotFlowLpm : 0, '#ea580c');
 
       const showerSpray = document.getElementById('wc-shower-spray');
       if (coldFlowLpm + hotFlowLpm > 0.5) {
@@ -536,6 +543,14 @@
       if (circle) circle.setAttribute('stroke', isOpen ? '#0f294a' : '#ef4444');
       if (badge) badge.setAttribute('fill', color);
       if (text) text.textContent = isOpen ? 'MỞ' : 'ĐÓNG';
+    }
+
+    function setCheckFlap(id, isOpen, angle) {
+      const flap = document.getElementById(id);
+      if (!flap) return;
+      flap.setAttribute('transform', `rotate(${isOpen ? angle : 0})`);
+      flap.setAttribute('stroke', isOpen ? '#059669' : '#dc2626');
+      flap.setAttribute('data-state', isOpen ? 'open' : 'closed');
     }
 
     function syncQuickBtn(btnId, label, isOpen) {

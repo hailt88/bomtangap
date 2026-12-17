@@ -63,6 +63,8 @@ Tính `ΔP = P_nguồn_trước_van − P_bình_tại_đầu_vào` và lưu lư�
 
 Hai bồn được coi là nguồn cột áp không đổi. Q đầu cấp NLMT là lưu lượng tức thời lý tưởng giữa hai nguồn, không phải mô phỏng quá trình đầy/cạn. Chưa ghép tổn thất lọc/nguồn do nhu cầu NLMT vào mô hình lạnh. Khóa van tổng giả định đoạn phía sau đã mất áp; van cấp tốt chặn bình xả ngược vào đoạn đó, không có dòng qua chính van tổng đã khóa. Nước nóng dự trữ vẫn có thể cấp khi khóa đầu vào; không tự tắt nước nóng chỉ vì khóa nguồn vào.
 
+Trên giao diện, lá van cấp NLMT mở khi `solarInletForward` hoặc `solarInletReverse` đang có dòng theo chế độ thử; lá van hơi lạnh mở khi `ventCheckOpen`; lá van nóng mở khi `hotOutCheckOpen`. `vHotOut` là van khóa độc lập trên đường nóng ra, dùng để minh họa thao tác cô lập bình mà không xóa cột áp dự trữ.
+
 ## Kiểm tra với mặc định
 
 Hai vòi sen/lavabo đang mở, H nguồn 3,5 m, ΔH 0,5 m:

@@ -22,9 +22,11 @@ Hai script là script thường, nạp theo thứ tự model rồi ui. Cách nà
 
 Đặt quy tắc tính toán trong model, cập nhật điều khiển và cách hiển thị trong ui, ghi giả định mới tại đây. Nếu thêm thiết bị, ưu tiên một danh mục dữ liệu dùng chung cho preset và vật tư khi thông số đã được xác nhận.
 
-Chạy `node --test` với Node.js 22+. Hiện có 32 ca: 16 ca bảo toàn hành vi nhánh lạnh cũ ở cấu hình không tràn, 5 ca cấu hình/hành vi/vật tư, 9 ca thủy lực cân bằng và 2 ca chuyển tiếp. Phần nóng chuyển sang nguồn cột áp dự trữ độc lập; không dùng snapshot nóng cũ để buộc ngắt nước nóng khi khóa đầu vào.
+Chạy `node --test` với Node.js 22+. Hiện có 34 ca: 16 ca bảo toàn hành vi nhánh lạnh cũ ở cấu hình không tràn, 5 ca cấu hình/hành vi/vật tư, 9 ca thủy lực cân bằng, 2 ca chuyển tiếp và 2 ca trạng thái van/lá van. Phần nóng chuyển sang nguồn cột áp dự trữ độc lập; không dùng snapshot nóng cũ để buộc ngắt nước nóng khi khóa đầu vào.
 
 Trang có chu kỳ minh họa 4 giây bơm bật → 4 giây bypass tự chảy → 4 giây bơm bật lại. Chu kỳ cập nhật cột nước, áp túi khí, Q lạnh, khí nạp và Q tràn theo từng frame; có nút Đặt lại để khôi phục trạng thái ban đầu.
+
+Ba lá van một chiều được minh họa riêng trên SVG: van cấp NLMT mở theo chiều nguồn → bình, van ống hơi lạnh mở khi nhánh hút khí cần nạp, và van ra nóng mở khi có dòng bình → WC. Van khóa đường nóng ra là điều khiển riêng; khi đóng, dòng nóng về WC bằng 0 nhưng cột áp dự trữ trong bình vẫn giữ nguyên.
 
 Kiểm tra trình duyệt là bước thủ công do BOSS chủ động thực hiện khi cần: tải trang, chuyển đủ 5 kịch bản, đổi preset/thanh trượt, nhấp van, bật/tắt vòi và sao chép vật tư. Tôi không tự mở trình duyệt và không tự chạy Playwright/browser-check; chỉ thực hiện khi BOSS yêu cầu rõ ràng. Kiểm thử tính toán không thay thế bước này.
 

@@ -44,3 +44,9 @@ ZIP: `D:/leethanhhai/Docker_Cloud/BomTangApProject-before-transient-20261217-115
 SHA-256: `22102D83669AA05508E27DB60D073E2E5D19A2800C21EACDA4EFF5B25A5E462D`.
 
 Đây là bản sao ngoài repo được tạo trước khi sửa mã; giải nén vào thư mục mới để review/khôi phục, không giải nén đè lên working tree hiện tại.
+
+## Bản sao trước bổ sung trạng thái lá van v0.5.0
+
+ZIP: `D:/leethanhhai/Docker_Cloud/BomTangApProject-before-check-valves-20261217-120814.zip`.
+
+SHA-256: `CBA28C28574CF2B9DB873260E75806C9C7D25C60673FA7077B74781FF5692898`.

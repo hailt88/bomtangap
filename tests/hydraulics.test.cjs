@@ -114,3 +114,25 @@ test('transient open vent reports overflow without non-finite values', () => {
   assert.ok(transient.ventOverflowLpm > 0);
   for (const value of Object.values(transient)) if (typeof value === 'number') assert.ok(Number.isFinite(value));
 });
+
+test('one-way flap states follow forward, reverse, and cold-air conditions', () => {
+  assert.equal(run({ solarTankHeadM: 1 }).solarInletCheckOpen, true);
+  assert.equal(run({ solarTankHeadM: 6, solarInletCheckMode: 'good' }).solarInletCheckOpen, false);
+  assert.equal(run({ solarTankHeadM: 6, solarInletCheckMode: 'stuck_open' }).solarInletCheckOpen, true);
+  assert.equal(run({ solarTankHeadM: 6, solarInletCheckMode: 'reversed' }).solarInletCheckOpen, true);
+  assert.equal(run({ solarTankHeadM: 1, solarInletCheckMode: 'reversed' }).solarInletCheckOpen, false);
+  assert.equal(run({ coldVentMode: 'check_air' }).ventCheckOpen, false);
+  assert.equal(run({ pumpPower: false, coldVentMode: 'check_air' }).ventCheckOpen, true);
+  assert.equal(run({ coldVentMode: 'closed' }).ventCheckOpen, false);
+  assert.equal(run({ coldVentMode: 'open' }).ventCheckOpen, true);
+});
+
+test('hot outlet lock closes delivery while retaining the solar tank head', () => {
+  const open = run({ vHotOut: true });
+  const locked = run({ vHotOut: false });
+  assert.ok(open.hotFlowLpm > 0);
+  assert.equal(open.hotOutCheckOpen, true);
+  assert.equal(locked.hotFlowLpm, 0);
+  assert.equal(locked.hotOutCheckOpen, false);
+  assert.equal(locked.hotOutBar, open.hotOutBar);
+});
