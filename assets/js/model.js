@@ -1,6 +1,6 @@
     const state = {
       scenario: 'normal',
-      pumpModelName: 'Delfino WZB-150A',
+      pumpModelName: 'Awashi ASm-150',
       // Valves (true = OPEN, false = CLOSED)
       vSupply: true,
       vMain: true,
@@ -15,14 +15,14 @@
       bypassCheckFault: false, // false = normal tight seal, true = stuck open / leaking flap
 
       // Special configurations
-      ventMode: 'check_air', // 'check_air' | 'closed' | 'open'
+      ventMode: 'open', // 'check_air' | 'closed' | 'open'
       bypassValveType: 'swing', // 'swing' (0.10 bar) | 'spring' (0.45 bar)
       hotBooster: false,
 
-      // Pump parameters (Default matched to Delfino WZB-150A nameplate: 150W, Hmax 25m (~2.0 bar working), Qmax 2.1 m3/h)
+      // Illustrative inputs retained from the prototype, not verified Awashi nameplate data.
       pumpWatts: 150,
       pumpTech: 'relay',    // 'inverter' | 'relay'
-      pumpTargetBar: 2.0,   // bar working pressure (Hmax = 25m)
+      pumpTargetBar: 2.0,   // illustrative boost pressure, bar
       pumpMaxFlowM3h: 2.1,  // m3/h (35 L/min)
 
       // Geometry & Pipe
@@ -96,10 +96,7 @@ function calculateMetrics(state) {
           bypassCheckOpen = false;
         }
 
-        if (state.ventMode === 'open') {
-          ventOverflowing = true;
-          pAfterPumpNode = +(pAfterPumpNode * 0.52).toFixed(2);
-        }
+        // NLMT vent is upstream of the booster: no pump overflow/pressure penalty.
 
         if (activeFixtureCount > 0) {
           const pressureBoostMultiplier = Math.sqrt(Math.max(0.2, pAfterPumpNode / 2.0));
@@ -125,9 +122,7 @@ function calculateMetrics(state) {
 
         if (activeFixtureCount > 0 && bypassCheckOpen) {
           let gravityFactor = Math.sqrt(Math.max(0.05, pAfterPumpNode / 1.65)) * 1.12;
-          if (state.ventMode === 'closed') {
-            gravityFactor *= 0.38;
-          }
+          // NLMT vent does not throttle the separate cold bypass branch.
           coldFlowLpm = +(nominalColdDemandLpm * gravityFactor).toFixed(1);
         } else {
           coldFlowLpm = 0;
@@ -157,4 +152,38 @@ function calculateMetrics(state) {
 
 
   return { staticBar, pAfterFilter, pAfterPumpNode, wcColdBar, coldFlowLpm, hotOutBar, hotFlowLpm, bypassCheckOpen, bypassBackflowLoop, pumpRunning, pumpStandbyPressurized, ventOverflowing, activeFixtureCount, maxLpm };
+}
+
+// Confirmed site topology. Pump performance remains illustrative.
+const siteConfig = Object.freeze({ pumpName: 'Awashi ASm-150', mainMm: 34, bypassMm: 34, hotMm: 27, ventMode: 'open' });
+function applyScenarioState(state, scenario) {
+  const scenarios = {
+    normal: {}, power_outage: { pumpPower: false },
+    pump_maint: { pumpPower: false, vPumpIn: false, vPumpOut: false },
+    bypass_leak: { bypassCheckFault: true },
+    bypass_maint: { bypassCheckFault: true, vBypassIso: false }
+  };
+  if (!Object.hasOwn(scenarios, scenario)) throw new Error('Unknown scenario: ' + scenario);
+  Object.assign(state, { scenario, vSupply: true, vMain: true, yFilterClean: true, vHotIn: true,
+    vPumpIn: true, vPumpOut: true, vBypassIso: true, bypassCheckFault: false,
+    pumpPower: true, ventMode: siteConfig.ventMode }, scenarios[scenario]);
+}
+function setCustomPump(state, pressure, flow) {
+  if (pressure === state.pumpTargetBar && flow === state.pumpMaxFlowM3h) return;
+  state.pumpTargetBar = pressure;
+  state.pumpMaxFlowM3h = flow;
+  state.pumpModelName = 'Bơm tùy chỉnh';
+}
+function getBomRows(state) {
+  const size = state.pipeDiameterMm;
+  const vent = { open: 'Ống hơi NLMT để hở (hiện trạng)', closed: 'Ống hơi NLMT đóng (tình huống thử)', check_air: 'Van hút khí NLMT (tình huống thử)' }[state.ventMode];
+  const rows = [
+    { item: '1. Bơm nhánh dưới', spec: state.pumpModelName + ' • ' + state.pumpWatts + 'W • Đầu vào mô phỏng: ' + state.pumpTargetBar + ' bar, ' + state.pumpMaxFlowM3h + ' m³/h; kiểm tra nhãn máy trước khi mua phụ kiện' },
+    { item: '2. Nhánh bypass', spec: 'Van 1 chiều ' + (state.bypassValveType === 'swing' ? 'lá lật' : 'lò xo') + ' Ø34 + 02 rắc-co Ø34 + van khóa Ø34' },
+    { item: '3. Nhánh bơm', spec: '02 van khóa Ø34 + 02 rắc-co Ø34; đầu nối vào bơm theo kích thước thực tế' },
+    { item: '4. Trục cấp lạnh', spec: 'Trục mô phỏng Ø' + size + '; nhánh bơm/bypass Ø34' + (size === 34 ? '' : '; cần chuyển cỡ Ø34 ↔ Ø' + size) },
+    { item: '5. Nhánh NLMT', spec: 'Lấy nước trước bơm; giảm Ø34 → Ø27 ở đầu cấp vào; đường nóng xuống Ø27; van nóng và phụ kiện Ø27. ' + vent }
+  ];
+  if (state.hotBooster) rows.push({ item: '6. Bơm nóng tùy chọn', spec: 'Phương án mô phỏng; thông số và khả năng dùng với bình cần xác minh riêng' });
+  return rows;
 }

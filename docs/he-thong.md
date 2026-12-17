@@ -1,13 +1,13 @@
 # Hệ thống và vật tư
 
-> Hồ sơ kế thừa, cần xác nhận thiết bị thực tế; xem [điểm cần xác nhận](can-xac-nhan.md).
+> BOSS xác nhận ngày 17/12/2026: Awashi ASm-150, NLMT lấy nước trước bơm, ống hơi để hở; chính/bypass Ø34, cấp NLMT giảm Ø34 → Ø27, nước nóng xuống Ø27. Thông số hiệu năng bơm và phụ kiện trong hồ sơ chưa được đối chiếu nhãn máy.
 
 ## 1. Tổng quan mô hình hệ thống (Bản cập nhật mới nhất)
 
 Hệ thống được thiết kế gồm 4 cụm chính phối hợp chặt chẽ với nhau:
 1. **Cụm bơm tăng áp & Nhánh Bypass (Đường vòng):** Đảm bảo cung cấp nước áp lực mạnh khi dùng bơm, đồng thời vẫn có nước tự chảy khi mất điện hoặc bảo trì bơm.
 2. **Cụm cân bằng áp lực Tầng 1:** Sử dụng van khóa cơ tại nhánh Tầng 1 để tiết lưu/chỉnh bớt áp, tránh tình trạng Tầng 1 quá mạnh còn các tầng trên yếu do đặc thù của bơm điện tử (không phải biến tần thực thụ).
-3. **Cụm ống thông hơi (Ống hơi) NLMT:** Có gắn van 1 chiều lá lật chịu nhiệt để ngăn hiện tượng trào nước nóng qua ống hơi khi áp lực bơm tăng cao hoặc khi bơm đẩy nước lạnh qua bình NLMT, nhưng vẫn đảm bảo thoát khí/cân bằng áp suất an toàn cho bình.
+3. **Ống thông hơi NLMT:** Hiện trạng để hở, thuộc nhánh NLMT lấy nước trước bơm. Bản mô phỏng thể hiện riêng với trục lạnh sau bơm.
 4. **Cụm van 1 chiều đường nước nóng ra NLMT:** Lắp ngay tại đầu ra (`ty 27 ren ngoài`) của bình NLMT để chống nước lạnh/nước áp lực cao chảy ngược vào bình, bảo vệ ruột bình và ổn định nhiệt độ nước cấp.
 
 ---
@@ -19,7 +19,7 @@ Hệ thống được thiết kế gồm 4 cụm chính phối hợp chặt ch�
 | :-: | :--- | :--- | :--- |
 | 1 | **Máy bơm tăng áp** | **Awashi ASm-150** (150W, bơm điện tử thông minh, *lưu ý: không phải bơm biến tần thực thụ*) | Đặt trên cụm đường cấp chính để tăng áp cho hệ thống nước gia đình |
 | 2 | **Van 1 chiều lá lật đồng** (Đường nước nóng ra) | **MIHA DN20 (phi 27 - 3/4")**, chịu nhiệt tới **120°C**, PN16 | Lắp tại đầu ra nước nóng của bình NLMT |
-| 3 | **Van 1 chiều lá lật đồng** (Ống hơi NLMT) | **MIHA DN20 (phi 27 - 3/4")**, chịu nhiệt tới **120°C**, PN16 | Lắp trên ống thông hơi của bình NLMT |
+| 3 | **Ống hơi NLMT** | Để hở theo hiện trạng BOSS xác nhận | Không đưa van hút khí vào danh mục hiện trạng |
 
 ### 2.2. Phụ kiện cơ khí & vật tư lắp đặt (Cụm đường nước nóng ra)
 | STT | Phụ kiện / Vật tư | Quy cách | Ghi chú |
@@ -44,9 +44,8 @@ Hệ thống được thiết kế gồm 4 cụm chính phối hợp chặt ch�
    * Tại **Tầng 1**, điều chỉnh bớt **van khóa** để cân bằng áp lực với các tầng trên.
    * Trên **bình NLMT**:
      * **Đường nước nóng ra:** Nước nóng chảy ra qua `ty 27` $\rightarrow$ đẩy mở lá lật **van 1 chiều MIHA 27** (mũi tên hướng ra ngoài) $\rightarrow$ qua `kép Inox 304` $\rightarrow$ qua `co 27 ren trong` $\rightarrow$ đi xuống các vòi sử dụng. Khi có áp lực ngược từ dưới đẩy lên (ví dụ từ sen tắm/vòi nóng lạnh pha trộn), lá lật tự đóng lại ngăn nước lạnh tràn ngược vào bình.
-     * **Đường ống hơi:** **Van 1 chiều MIHA 27** đảm bảo giữ nước trong bình không bị đẩy trào lên khi bơm hoạt động.
+     * **Đường ống hơi:** Để hở theo hiện trạng. Mô phỏng không áp dụng áp bơm lạnh lên nhánh thông hơi NLMT trước bơm.
 2. **Chế độ Bypass (khi mất điện / bảo trì bơm):**
    * Đóng van cô lập cụm bơm, mở van đường vòng (**Bypass**) để nước tự chảy theo trọng lực xuống các tầng sinh hoạt tạm thời.
 
 ---
-

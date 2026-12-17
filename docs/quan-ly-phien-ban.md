@@ -12,3 +12,11 @@
 Để phục hồi an toàn: giải nén ZIP vào một thư mục mới, đối chiếu mã SHA-256 trong manifest, sau đó mở HTML tại đó. Hoặc chạy `git worktree add --detach ../BomTangApProject-original baseline-original` để xem bản gốc riêng mà không ghi đè mã đang làm.
 
 Remote: https://github.com/hailt88/bomtangap.git. Không đưa mật khẩu, token, tệp cá nhân hoặc bản ZIP lặp lại vào repo.
+
+## Bản sao trước cập nhật v0.2.0
+
+ZIP ngoài repo: D:/leethanhhai/Docker_Cloud/BomTangApProject-before-config-20261217-105922.zip.
+
+SHA-256: A73CD26217EE621C91C7EC5EA62B5326A0A6F535BA489DEF3F3F9C73B826C5C1.
+
+Giải nén vào thư mục mới; hoặc tạo worktree tại tag v0.1.0 để xem bản trước cập nhật. Không giải nén đè thư mục đang làm việc. Tag v0.2.0 lưu bản cấu hình đã xác nhận và sửa nhãn.

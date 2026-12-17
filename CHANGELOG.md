@@ -1,5 +1,13 @@
 # Lịch sử thay đổi
 
+## v0.2.0 — 17/12/2026
+
+- Cập nhật Awashi ASm-150, NLMT trước bơm, ống hơi hở, chính/bypass 34 và nhánh nóng 27 theo BOSS xác nhận.
+- Tách ống hơi NLMT khỏi trục lạnh trong sơ đồ và phép tính; bỏ giảm áp/trào bơm lạnh do ống hơi NLMT.
+- Kịch bản đặt lại van/sự cố, giữ thông số và nhu cầu; chỉnh áp/lưu lượng dùng tên bơm tùy chỉnh.
+- Sửa nhãn chồng nhau trên bypass, WC, nước nóng và rắc-co; bổ sung kiểm tra trình duyệt.
+- Vật tư phản ánh cỡ ống từng nhánh; thông số chưa xác minh ghi là minh họa.
+
 ## v0.1.0 — 17/12/2026
 
 - Lưu mốc bốn tệp gốc và tạo bản sao ZIP ngoài repo.

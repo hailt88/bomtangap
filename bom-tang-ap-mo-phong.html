@@ -23,7 +23,7 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">MÔ PHỎNG HỆ THỐNG BƠM TĂNG ÁP & ĐƯỜNG BYPASS CẢI TIẾN (DELFINO WZB-150A)</h1>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">MÔ PHỎNG HỆ THỐNG BƠM TĂNG ÁP & ĐƯỜNG BYPASS CẢI TIẾN (AWASHI ASm-150)</h1>
             <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
               Bản vẽ thi công Ø34 hoàn chỉnh
             </span>
@@ -36,7 +36,7 @@
       <div class="flex flex-wrap items-center gap-1.5">
         <button onclick="applyScenario('normal')" id="btn-scen-normal" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-blue-600 text-white border-blue-500 shadow-sm">
           <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-          1. Bình thường (Delfino 150W)
+          1. Bình thường
         </button>
         <button onclick="applyScenario('power_outage')" id="btn-scen-power_outage" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
           <span class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -125,7 +125,7 @@
         <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-200">Bản Vẽ Kỹ Thuật: Nhánh Trên (Bypass + 2 Rắc-co + Van Khóa + Y-34) & Nhánh Dưới (Delfino 150W + T-34)</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-200">Bản Vẽ Kỹ Thuật: Nhánh Trên (Bypass + 2 Rắc-co + Van Khóa + Y-34) & Nhánh Dưới (Awashi 150W + T-34)</span>
           </div>
           <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
             <span class="flex items-center gap-1.5"><span class="w-3 h-1.5 rounded bg-blue-600 inline-block"></span> Nước bơm áp cao (T-34)</span>
@@ -281,9 +281,8 @@
             <!-- ========================================================================= -->
             <g id="pipe-main-riser">
               <!-- Vertical Pipe: From top of Ống Hơi (240, 62) straight down to WC (240, 455) -->
-              <path d="M 240 62 L 240 455" fill="none" stroke="#1e3a5f" stroke-width="15" />
-              <line x1="215" y1="60" x2="265" y2="60" stroke="#1e3a5f" stroke-width="3.5" />
-              <path d="M 240 62 L 240 455" fill="none" stroke="#e2edf8" stroke-width="9.5" />
+              <path d="M 240 310 L 240 455" fill="none" stroke="#1e3a5f" stroke-width="15" />
+              <path d="M 240 310 L 240 455" fill="none" stroke="#e2edf8" stroke-width="9.5" />
 
               <!-- Animated Stream: Segment between Y-34 (240, 310) and T-34 (240, 375) -->
               <!-- Normal Gravity: goes DOWN (310 -> 375) -->
@@ -298,37 +297,7 @@
               <!-- Animated Stream: From T-34 (240, 375) down into WC (240, 455) -->
               <path id="stream-to-wc" d="M 240 375 L 240 455" fill="none" stroke="#1d4ed8" stroke-width="7" class="flow-stream" />
 
-              <!-- Animated Stream: Overflow up Ống hơi (only active if vent valve is left OPEN while pump runs!) -->
-              <path id="stream-vent-overflow" d="M 240 375 L 240 62" fill="none" stroke="#ef4444" stroke-width="6" class="flow-stream flow-stopped" />
 
-              <!-- Overflow fountain spray at top of Ống Hơi when error occurs -->
-              <g id="vent-overflow-spray" class="hidden">
-                <path d="M 240 58 Q 215 28 195 52" fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="4 3" />
-                <path d="M 240 58 Q 265 28 285 52" fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="4 3" />
-                <rect x="135" y="16" width="210" height="22" rx="5" fill="#dc2626" />
-                <text x="240" y="31" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">CẢNH BÁO: TRÀO NƯỚC QUA ỐNG HƠI!</text>
-              </g>
-
-              <!-- Air intake arrows going DOWN when in gravity mode & Vacuum Breaker opens -->
-              <g id="vent-air-intake" class="hidden">
-                <line x1="218" y1="78" x2="218" y2="135" stroke="#059669" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#arrow-air)" />
-                <text x="210" y="108" text-anchor="end" font-size="11" font-weight="800" fill="#059669">Hút khí bù áp</text>
-              </g>
-
-              <!-- Label: ỐNG HƠI -->
-              <text x="258" y="128" font-size="17" font-weight="800" fill="#0f172a">ỐNG HƠI</text>
-
-              <!-- VAN 1 CHIỀU HÚT KHÍ / KHÓA ỐNG HƠI (Clickable at x=240, y=195) -->
-              <g id="valve-vent-node" class="svg-interactive" onclick="cycleVentMode()" transform="translate(240, 195)">
-                <circle cx="0" cy="0" r="15" fill="#ffffff" stroke="#0f294a" stroke-width="2.5" id="vent-circle" />
-                <line x1="-10" y1="-10" x2="10" y2="10" stroke="#0f294a" stroke-width="2.2" />
-                <line x1="-10" y1="10" x2="10" y2="-10" stroke="#0f294a" stroke-width="2.2" />
-                <line x1="-15" y1="0" x2="-24" y2="0" stroke="#0f294a" stroke-width="2.5" />
-                <line x1="-24" y1="-8" x2="-24" y2="8" stroke="#0f294a" stroke-width="3" />
-              </g>
-              <text x="205" y="185" text-anchor="end" font-size="12.5" font-weight="800" fill="#0f172a">VAN ỐNG HƠI</text>
-              <rect x="76" y="191" width="130" height="18" rx="4" fill="#0284c7" id="vent-mode-badge" />
-              <text x="141" y="203" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" id="vent-mode-text">VAN 1 CHIỀU HÚT KHÍ</text>
             </g>
 
             <!-- ========================================================================= -->
@@ -350,8 +319,8 @@
               <!-- Backflow warning indicator arrow above Bypass when short-cycling occurs -->
               <g id="bypass-backflow-alert" class="hidden">
                 <line x1="340" y1="248" x2="475" y2="248" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrow-danger)" />
-                <rect x="315" y="182" width="210" height="20" rx="4" fill="#dc2626" />
-                <text x="420" y="196" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">DÒNG CHẠY QUẨN NGƯỢC VỀ HÚT BƠM!</text>
+                <rect x="295" y="120" width="250" height="20" rx="4" fill="#dc2626" />
+                <text x="420" y="134" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">DÒNG CHẠY QUẨN NGƯỢC VỀ HÚT BƠM!</text>
               </g>
 
               <!-- PHỤ KIỆN Y-34 (Chữ Y / Lơi 45° nối vào trục đứng tại 240, 310) -->
@@ -372,8 +341,8 @@
                 <rect x="556" y="260" width="5" height="20" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="1.8" />
                 <rect x="528" y="260" width="5" height="20" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="1.8" />
                 <rect x="535" y="283" width="20" height="5" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="1.8" />
-                <rect x="494" y="292" width="42" height="18" rx="4" fill="#0f172a" />
-                <text x="515" y="305" text-anchor="middle" font-size="11.5" font-weight="800" fill="#38bdf8" class="font-mono-tech">T-34</text>
+                <rect x="494" y="305" width="42" height="18" rx="4" fill="#0f172a" />
+                <text x="515" y="318" text-anchor="middle" font-size="11.5" font-weight="800" fill="#38bdf8" class="font-mono-tech">T-34</text>
               </g>
 
               <!-- (B1) VAN KHÓA BYPASS (Added isolation valve at x=318, y=270) -->
@@ -415,12 +384,12 @@
               </g>
               <text x="484" y="296" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">RẮC-CO</text>
 
-              <text x="425" y="216" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">ĐƯỜNG BYPASS (VAN 1 CHIỀU RẮC-CO + VAN KHÓA)</text>
-              <text x="425" y="233" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626" id="bypass-valve-subtext">Van lá lật: ĐÓNG KÍN (Áp bơm từ T-34 dâng lên khóa ngược)</text>
+              <text x="400" y="169" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">BYPASS Ø34 · VAN 1 CHIỀU + 2 RẮC-CO</text>
+              <text x="400" y="187" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626" id="bypass-valve-subtext">Van lá lật: CHẶN NGƯỢC</text>
             </g>
 
             <!-- ========================================================================= -->
-            <!-- 7. NHÁNH DƯỚI: CỤM BƠM TĂNG ÁP DELFINO WZB-150A NỐI TRỤC ĐỨNG BẰNG T-34    -->
+            <!-- 7. NHÁNH DƯỚI: CỤM BƠM TĂNG ÁP AWASHI ASm-150 NỐI TRỤC ĐỨNG BẰNG T-34    -->
             <!-- ========================================================================= -->
             <g id="pipe-pump-lower">
               <!-- Outer & Inner Pipe for Lower Pump Branch -->
@@ -461,7 +430,7 @@
               </g>
               <text x="462" y="404" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">RẮC-CO</text>
 
-              <!-- (3) MÁY BƠM TĂNG ÁP DELFINO WZB-150A (Centered at x=405, y=375) -->
+              <!-- (3) MÁY BƠM TĂNG ÁP AWASHI ASm-150 (Centered at x=405, y=375) -->
               <g id="booster-pump-node" class="svg-interactive" onclick="toggleValve('pumpPower')" transform="translate(405, 375)">
                 <polygon points="-22,22 22,22 15,32 -15,32" fill="#e2e8f0" stroke="#0f294a" stroke-width="2.5" />
                 <circle cx="0" cy="0" r="27" fill="#e0f2fe" stroke="#0f294a" stroke-width="3" id="pump-casing-circle" />
@@ -472,10 +441,10 @@
                 <polygon points="-17,0 7,-13 7,-5 17,-5 17,5 7,5 7,13" fill="#0284c7" stroke="#0f294a" stroke-width="1.8" id="pump-arrow-poly" />
                 <circle cx="19" cy="-19" r="5.5" fill="#10b981" stroke="#0f172a" stroke-width="1.5" id="pump-led" />
               </g>
-              <text x="405" y="315" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a" id="svg-pump-title">DELFINO WZB-150A</text>
+              <text x="405" y="315" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a" id="svg-pump-title">AWASHI ASm-150</text>
               <rect x="350" y="320" width="110" height="17" rx="4" fill="#1d4ed8" id="pump-status-badge" />
               <text x="405" y="332" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" id="pump-status-text">150W • ĐANG ĐẨY</text>
-              <text x="405" y="423" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a" id="svg-pump-sublabel">CỤM BƠM ĐẶT DƯỚI (Hmax 25m • Qmax 2.1m³/h • Ren 34)</text>
+              <text x="405" y="423" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a" id="svg-pump-sublabel">CỤM BƠM — NHÁNH Ø34</text>
 
               <!-- (4) RẮC-CO XẢ (At x=348, y=375) -->
               <g id="union-out-node" transform="translate(348, 375)">
@@ -506,7 +475,7 @@
 
               <!-- Direction arrow under hot output pipe (pointing LEFT toward WC) -->
               <line x1="560" y1="492" x2="505" y2="484" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-hot)" />
-              <text x="415" y="486" text-anchor="middle" font-size="14.5" font-weight="800" fill="#9a3412">ĐƯỜNG NƯỚC NÓNG</text>
+              <text x="470" y="550" text-anchor="middle" font-size="12" font-weight="800" fill="#9a3412">NƯỚC NÓNG XUỐNG Ø27</text>
 
               <!-- VAN 1 CHIỀU NƯỚC NÓNG -->
               <g id="hot-check-valve" transform="translate(650, 491) rotate(8.6)">
@@ -528,6 +497,42 @@
               <text x="870" y="472" text-anchor="middle" font-size="20" font-weight="800" fill="#0f172a">BÌNH NƯỚC NÓNG NLMT</text>
               <text x="870" y="493" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c2d12" id="svg-solar-sub">Bồn bảo ôn hở (Cấp nước trước bơm)</text>
               <text x="870" y="511" text-anchor="middle" font-size="11" font-weight="700" fill="#9a3412" class="font-mono-tech" id="svg-hot-out-bar">Áp đầu ra: 0.32 bar</text>
+              <path d="M 1000 440 L 1040 440 L 1040 226" fill="none" stroke="#1e3a5f" stroke-width="9" />
+              <g id="solar-vent-controls" transform="translate(860, 180) scale(0.75)">
+              <!-- Animated Stream: Overflow up Ống hơi (only active if vent valve is left OPEN while pump runs!) -->
+              <path id="stream-vent-overflow" d="M 240 453 L 240 62" fill="none" stroke="#ef4444" stroke-width="6" class="flow-stream flow-stopped" />
+
+              <!-- Overflow fountain spray at top of Ống Hơi when error occurs -->
+              <g id="vent-overflow-spray" class="hidden">
+                <path d="M 240 58 Q 215 28 195 52" fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="4 3" />
+                <path d="M 240 58 Q 265 28 285 52" fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="4 3" />
+                <rect x="135" y="16" width="210" height="22" rx="5" fill="#dc2626" />
+                <text x="240" y="31" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">CẢNH BÁO: TRÀO NƯỚC QUA ỐNG HƠI!</text>
+              </g>
+
+              <!-- Air intake arrows going DOWN when in gravity mode & Vacuum Breaker opens -->
+              <g id="vent-air-intake" class="hidden">
+                <line x1="218" y1="78" x2="218" y2="135" stroke="#059669" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#arrow-air)" />
+                <text x="210" y="108" text-anchor="end" font-size="11" font-weight="800" fill="#059669">Hút khí bù áp</text>
+              </g>
+
+              <!-- Label: ỐNG HƠI -->
+              <text x="258" y="128" font-size="17" font-weight="800" fill="#0f172a">ỐNG HƠI</text>
+
+              <!-- VAN 1 CHIỀU HÚT KHÍ / KHÓA ỐNG HƠI (Clickable at x=240, y=195) -->
+              <g id="valve-vent-node" class="svg-interactive" onclick="cycleVentMode()" transform="translate(240, 195)">
+                <circle cx="0" cy="0" r="15" fill="#ffffff" stroke="#0f294a" stroke-width="2.5" id="vent-circle" />
+                <line x1="-10" y1="-10" x2="10" y2="10" stroke="#0f294a" stroke-width="2.2" />
+                <line x1="-10" y1="10" x2="10" y2="-10" stroke="#0f294a" stroke-width="2.2" />
+                <line x1="-15" y1="0" x2="-24" y2="0" stroke="#0f294a" stroke-width="2.5" />
+                <line x1="-24" y1="-8" x2="-24" y2="8" stroke="#0f294a" stroke-width="3" />
+              </g>
+              <text x="205" y="185" text-anchor="end" font-size="12.5" font-weight="800" fill="#0f172a">ỐNG HƠI NLMT</text>
+              <rect x="76" y="191" width="130" height="18" rx="4" fill="#0284c7" id="vent-mode-badge" />
+              <text x="141" y="203" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" id="vent-mode-text">ĐỂ HỞ (HIỆN TRẠNG)</text>
+              </g>
+              <text x="800" y="390" font-size="12" fill="#0f172a">Cấp NLMT trước bơm · Ø34 → Ø27</text>
+
             </g>
 
             <!-- ========================================================================= -->
@@ -541,8 +546,8 @@
 
               <!-- Header inside WC -->
               <rect x="98" y="458" width="254" height="36" fill="#eff6ff" />
-              <text x="115" y="481" font-size="18" font-weight="900" fill="#0f172a">WC (PHÒNG BÊN DƯỚI)</text>
-              <text x="342" y="480" text-anchor="end" font-size="11" font-weight="700" fill="#1e40af" id="wc-active-count-txt">Mở: 2 vòi</text>
+              <text x="110" y="478" font-size="15" font-weight="900" fill="#0f172a">WC (PHÒNG BÊN DƯỚI)</text>
+              <text x="342" y="504" text-anchor="end" font-size="11" font-weight="700" fill="#1e40af" id="wc-active-count-txt">Mở: 2 vòi</text>
 
               <!-- Animated Shower Visual inside WC -->
               <g transform="translate(125, 510)">
@@ -558,10 +563,10 @@
 
               <!-- Live Metrics Readout inside WC Box -->
               <g transform="translate(198, 516)">
-                <text x="0" y="12" font-size="11" font-weight="700" fill="#475569">ÁP LỰC TẠI VÒI:</text>
+                <text x="0" y="8" font-size="10" font-weight="700" fill="#475569">ÁP LỰC TẠI VÒI:</text>
                 <text x="0" y="32" font-size="18" font-weight="800" fill="#1d4ed8" class="font-mono-tech" id="svg-wc-pressure">2.28 bar</text>
-                <text x="0" y="52" font-size="11" font-weight="700" fill="#475569">TỔNG LƯU LƯỢNG:</text>
-                <text x="0" y="70" font-size="16" font-weight="800" fill="#0f766e" class="font-mono-tech" id="svg-wc-flow">41.0 L/phút</text>
+                <text x="0" y="54" font-size="10" font-weight="700" fill="#475569">TỔNG LƯU LƯỢNG:</text>
+                <text x="0" y="78" font-size="16" font-weight="800" fill="#0f766e" class="font-mono-tech" id="svg-wc-flow">41.0 L/phút</text>
               </g>
 
               <!-- Mixer Balance Status Bar at bottom of WC -->
@@ -629,12 +634,12 @@
     <!-- RIGHT COLUMN: PUMP & VALVE TUNING + BOM SPECIFICATION TABLE (4 COLS) -->
     <div class="lg:col-span-4 flex flex-col gap-4">
 
-      <!-- CARD 1: DELFINO WZB-150A NAMEPLATE & PUMP SELECTION -->
+      <!-- CARD 1: AWASHI ASm-150 NAMEPLATE & PUMP SELECTION -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3.5">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
           <div>
-            <h2 class="text-sm font-bold uppercase tracking-wider text-white">1. Thông Số Máy Bơm (Delfino WZB-150A)</h2>
-            <p class="text-xs text-slate-400">Đã nạp đúng thông số thực tế trên tem máy của bạn</p>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-white">1. Cấu hình bơm mô phỏng</h2>
+            <p class="text-xs text-slate-400">Awashi ASm-150 theo xác nhận; áp và lưu lượng là đầu vào minh họa</p>
           </div>
           <span class="px-2 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-mono-tech font-bold" id="pump-power-label">150W</span>
         </div>
@@ -643,33 +648,33 @@
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 grid grid-cols-3 gap-2 text-[11px]">
           <div>
             <span class="text-slate-400 block">Model / Công suất:</span>
-            <span class="font-bold text-cyan-300 font-mono-tech" id="plate-model">WZB-150A (150W)</span>
+            <span class="font-bold text-cyan-300 font-mono-tech" id="plate-model">Awashi ASm-150 (150W)</span>
           </div>
           <div>
             <span class="text-slate-400 block">Cột áp / Lưu lượng:</span>
-            <span class="font-bold text-white font-mono-tech" id="plate-hq">H: 25m | Q: 2.1m³/h</span>
+            <span class="font-bold text-white font-mono-tech" id="plate-hq">Mô phỏng: 2.0 bar | 2.1m³/h</span>
           </div>
           <div>
             <span class="text-slate-400 block">Họng ra / Nhiệt độ:</span>
-            <span class="font-bold text-emerald-300 font-mono-tech">25mm (Ø34) | ≤80°C</span>
+            <span class="font-bold text-emerald-300 font-mono-tech">Theo nhãn thực tế (chưa xác minh)</span>
           </div>
         </div>
 
         <!-- Pump Model Presets -->
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Đổi thử giữa bơm Delfino WZB-150A và các dòng công suất lớn hơn:</label>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Đổi thử giữa bơm Awashi ASm-150 và các dòng công suất lớn hơn:</label>
           <div class="grid grid-cols-3 gap-1.5">
-            <button onclick="selectPumpPreset(150, 2.0, 2.1, 'relay', 'Delfino WZB-150A')" id="preset-150" class="pump-preset-btn py-2 px-2 rounded-lg text-xs font-bold border border-blue-500 bg-blue-600 text-white text-left">
-              <div>Delfino 150W</div>
-              <div class="text-[10px] font-normal opacity-90">Hmax 25m • 2.1m³/h</div>
+            <button onclick="selectPumpPreset(150, 2.0, 2.1, 'relay', 'Awashi ASm-150')" id="preset-150" class="pump-preset-btn py-2 px-2 rounded-lg text-xs font-bold border border-blue-500 bg-blue-600 text-white text-left">
+              <div>Awashi 150W</div>
+              <div class="text-[10px] font-normal opacity-90">Minh họa: 2.0 bar • 2.1m³/h</div>
             </button>
             <button onclick="selectPumpPreset(250, 2.5, 3.0, 'relay', 'Bơm Điện Tử 250W')" id="preset-250" class="pump-preset-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 text-left">
               <div>Bơm 250W</div>
-              <div class="text-[10px] font-normal text-slate-400">Hmax 30m • 3.0m³/h</div>
+              <div class="text-[10px] font-normal text-slate-400">Minh họa: 2.5 bar • 3.0m³/h</div>
             </button>
             <button onclick="selectPumpPreset(450, 3.2, 4.2, 'inverter', 'Bơm Inverter 450W')" id="preset-450" class="pump-preset-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 text-left">
               <div>Inverter 450W</div>
-              <div class="text-[10px] font-normal text-slate-400">Hmax 36m • 4.2m³/h</div>
+              <div class="text-[10px] font-normal text-slate-400">Minh họa: 3.2 bar • 4.2m³/h</div>
             </button>
           </div>
         </div>
@@ -697,7 +702,7 @@
         <div>
           <div class="flex justify-between text-xs mb-1">
             <span class="font-semibold text-slate-300">Áp lực làm việc thực tế của bơm ($H_{work}$):</span>
-            <span class="font-mono-tech font-bold text-cyan-400" id="lbl-pump-bar">2.0 bar (Hmax 25m)</span>
+            <span class="font-mono-tech font-bold text-cyan-400" id="lbl-pump-bar">2.0 bar (mô phỏng)</span>
           </div>
           <input type="range" id="slider-pump-bar" min="1.2" max="4.0" step="0.1" value="2.0" oninput="updateFromSliders()" class="w-full accent-blue-500 cursor-pointer" />
         </div>
@@ -757,9 +762,9 @@
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Thiết bị trên Ống hơi:</label>
             <select id="select-vent-mode" onchange="onSelectVentChange()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-blue-500">
-              <option value="check_air" selected>Van 1 chiều hút khí (Chuẩn)</option>
-              <option value="closed">Khóa tay đóng kín (E khí)</option>
-              <option value="open">Để hở tự do (Trào nước)</option>
+              <option value="check_air">Thử van hút khí (khác hiện trạng)</option>
+              <option value="closed">Thử đóng ống hơi (khác hiện trạng)</option>
+              <option value="open" selected>Để hở (hiện trạng NLMT)</option>
             </select>
           </div>
           <div>

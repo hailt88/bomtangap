@@ -1,6 +1,6 @@
 
     // =========================================================================
-    // SIMULATION STATE (DEFAULT: DELFINO WZB-150A)
+    // SIMULATION STATE (DEFAULT: AWASHI ASm-150)
     // =========================================================================
     // =========================================================================
     // SCENARIO PRESETS
@@ -15,52 +15,8 @@
         activeBtn.className = "scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-blue-600 text-white border-blue-500 shadow-sm";
       }
 
-      if (scen === 'normal') {
-        state.vSupply = true;
-        state.vMain = true;
-        state.yFilterClean = true;
-        state.vHotIn = true;
-        state.vPumpIn = true;
-        state.vPumpOut = true;
-        state.vBypassIso = true;
-        state.bypassCheckFault = false;
-        state.pumpPower = true;
-      } else if (scen === 'power_outage') {
-        state.vMain = true;
-        state.vHotIn = true;
-        state.vPumpIn = true;
-        state.vPumpOut = true;
-        state.vBypassIso = true;
-        state.bypassCheckFault = false;
-        state.pumpPower = false; // Mất điện -> Tự chảy qua Y-34
-      } else if (scen === 'pump_maint') {
-        // Cô lập hoàn toàn máy bơm bằng 2 van khóa trước rắc-co, nước vẫn đi qua Bypass Y-34
-        state.vMain = true;
-        state.vHotIn = true;
-        state.vPumpIn = false;
-        state.vPumpOut = false;
-        state.vBypassIso = true;
-        state.bypassCheckFault = false;
-        state.pumpPower = false;
-      } else if (scen === 'bypass_leak') {
-        // Sự cố: Van 1 chiều Bypass bị kẹt rác/hở lá van trong khi Van khóa Bypass đang mở -> Bơm chạy quẩn!
-        state.vMain = true;
-        state.vHotIn = true;
-        state.vPumpIn = true;
-        state.vPumpOut = true;
-        state.vBypassIso = true;
-        state.bypassCheckFault = true;
-        state.pumpPower = true;
-      } else if (scen === 'bypass_maint') {
-        // Giải pháp: Khóa Van Bypass để chặn dòng chạy quẩn và tháo 2 Rắc-co thay Van 1 chiều, Bơm ở dưới vẫn chạy cấp nước bình thường!
-        state.vMain = true;
-        state.vHotIn = true;
-        state.vPumpIn = true;
-        state.vPumpOut = true;
-        state.vBypassIso = false; // Đóng van khóa Bypass
-        state.bypassCheckFault = true;
-        state.pumpPower = true;
-      }
+      applyScenarioState(state, scen);
+      document.getElementById('select-vent-mode').value = state.ventMode;
 
       runSimulation();
     }
@@ -128,23 +84,10 @@
     }
 
     function updateFromSliders() {
-      state.pumpTargetBar = parseFloat(document.getElementById('slider-pump-bar').value);
-      state.pumpMaxFlowM3h = parseFloat(document.getElementById('slider-pump-qmax').value);
+      setCustomPump(state, parseFloat(document.getElementById('slider-pump-bar').value), parseFloat(document.getElementById('slider-pump-qmax').value));
       state.tankHeightM = parseFloat(document.getElementById('slider-tank-height').value);
       state.pipeDiameterMm = parseInt(document.getElementById('select-pipe-size').value, 10);
       state.bypassValveType = document.getElementById('select-bypass-valve').value;
-
-      const hydraulicPowerIndex = state.pumpTargetBar * state.pumpMaxFlowM3h;
-      if (hydraulicPowerIndex <= 4.5) {
-        state.pumpWatts = 150;
-        state.pumpModelName = 'Delfino WZB-150A';
-      } else if (hydraulicPowerIndex <= 8.2) {
-        state.pumpWatts = 250;
-        state.pumpModelName = 'Bơm Điện Tử 250W';
-      } else {
-        state.pumpWatts = 450;
-        state.pumpModelName = 'Bơm Inverter 450W';
-      }
 
       runSimulation();
     }
@@ -153,15 +96,19 @@
     // CORE HYDRAULIC SIMULATION ENGINE
     // =========================================================================
     function runSimulation() {
+      document.querySelectorAll('.pump-preset-btn').forEach(button => {
+        const selected = state.pumpModelName !== 'Bơm tùy chỉnh' && button.id === 'preset-' + state.pumpWatts;
+        button.className = 'pump-preset-btn py-2 px-2 rounded-lg text-xs font-bold border text-left ' +
+          (selected ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700');
+      });
       // 1. Update slider & nameplate text readouts
-      document.getElementById('pump-power-label').textContent = state.pumpWatts + 'W';
-      const hMaxEst = Math.round(state.pumpTargetBar * 12.5);
-      document.getElementById('lbl-pump-bar').textContent = `${state.pumpTargetBar.toFixed(1)} bar (Hmax ~${hMaxEst}m)`;
+      document.getElementById('pump-power-label').textContent = state.pumpWatts + 'W (preset)';
+      document.getElementById('lbl-pump-bar').textContent = `${state.pumpTargetBar.toFixed(1)} bar (mô phỏng)`;
       const maxLpm = Math.round((state.pumpMaxFlowM3h * 1000) / 60);
       document.getElementById('lbl-pump-qmax').textContent = `${state.pumpMaxFlowM3h.toFixed(1)} m³/h (${maxLpm} L/p)`;
 
       document.getElementById('plate-model').textContent = `${state.pumpModelName} (${state.pumpWatts}W)`;
-      document.getElementById('plate-hq').textContent = `Hmax: ${hMaxEst}m | Q: ${state.pumpMaxFlowM3h.toFixed(1)}m³/h`;
+      document.getElementById('plate-hq').textContent = `Mô phỏng: ${state.pumpTargetBar} bar | ${state.pumpMaxFlowM3h.toFixed(1)}m³/h`;
 
       const metrics = calculateMetrics(state);
       document.getElementById('lbl-tank-height').textContent = `${state.tankHeightM.toFixed(1)} m (${metrics.staticBar.toFixed(2)} bar)`;
@@ -319,7 +266,7 @@
         flapLine.setAttribute('y2', '4');
         flapLine.setAttribute('stroke', '#0284c7');
         checkBox.setAttribute('stroke-dasharray', '4 3');
-        bypassSub.textContent = 'ĐÃ KHÓA VAN BYPASS: Tháo 2 Rắc-co thay Van 1 chiều an toàn (Bơm vẫn chạy)';
+        bypassSub.textContent = 'ĐÃ CÔ LẬP BYPASS';
         bypassSub.setAttribute('fill', '#0369a1');
       } else if (bypassBackflowLoop) {
         // Stuck open while pump runs -> short-cycling loop!
@@ -327,30 +274,28 @@
         flapLine.setAttribute('y2', '-3');
         flapLine.setAttribute('stroke', '#dc2626');
         checkBox.removeAttribute('stroke-dasharray');
-        bypassSub.textContent = 'SỰ CỐ: Kẹt/hở lá van 1 chiều! Hãy đóng VAN BYPASS bên trái để cắt dòng quẩn';
+        bypassSub.textContent = 'SỰ CỐ: VAN 1 CHIỀU KẸT HỞ';
         bypassSub.setAttribute('fill', '#dc2626');
       } else if (bypassCheckOpen && coldFlowLpm > 0) {
         flapLine.setAttribute('x2', '-8');
         flapLine.setAttribute('y2', '-2');
         flapLine.setAttribute('stroke', '#10b981');
         checkBox.removeAttribute('stroke-dasharray');
-        bypassSub.textContent = `${vTypeLabel}: ĐANG MỞ (Nước trượt thẳng qua Y-34 45° xuống WC)`;
+        bypassSub.textContent = `${vTypeLabel}: MỞ TỰ CHẢY`;
         bypassSub.setAttribute('fill', '#059669');
       } else if (bypassCheckOpen && coldFlowLpm === 0) {
         flapLine.setAttribute('x2', '6');
         flapLine.setAttribute('y2', '8');
         flapLine.setAttribute('stroke', '#0284c7');
         checkBox.removeAttribute('stroke-dasharray');
-        bypassSub.textContent = `${vTypeLabel}: Sẵn sàng mở qua Y-34 khi mở vòi WC`;
+        bypassSub.textContent = `${vTypeLabel}: SẴN SÀNG MỞ`;
         bypassSub.setAttribute('fill', '#0284c7');
       } else {
         flapLine.setAttribute('x2', '13');
         flapLine.setAttribute('y2', '11');
         flapLine.setAttribute('stroke', '#dc2626');
         checkBox.removeAttribute('stroke-dasharray');
-        bypassSub.textContent = (!state.pumpPower && pAfterFilter < 0.45 && state.bypassValveType === 'spring')
-          ? 'LỖI: Áp bồn không thắng nổi lò xo van 1 chiều!'
-          : `${vTypeLabel}: ĐÓNG KÍN (Áp bơm từ T-34 dâng lên khóa ngược Y-34)`;
+        bypassSub.textContent = `${vTypeLabel}: ĐÓNG / CHẶN NGƯỢC`;
         bypassSub.setAttribute('fill', '#dc2626');
       }
 
@@ -396,7 +341,7 @@
       }
 
       ventOverflowSpray.classList.toggle('hidden', !ventOverflowing);
-      const showAirIntake = !pumpRunning && !pumpStandbyPressurized && bypassCheckOpen && coldFlowLpm > 0 && state.ventMode !== 'closed';
+      const showAirIntake = hotFlowLpm > 0 && state.ventMode !== 'closed';
       ventAirIntake.classList.toggle('hidden', !showAirIntake);
 
       // Optional Hot Water Booster visual
@@ -511,11 +456,11 @@
           title: 'SỰ CỐ: Hở van 1 chiều Bypass làm máy bơm chạy quẩn liên tục!',
           desc: 'Nước từ đầu xả bơm (T-34) đang dâng lên Y-34 và chảy ngược qua Van 1 chiều bị kẹt về lại đầu hút bơm, làm tụt áp và khiến bơm không thể ngắt. HÃY NHẤP ĐÓNG "VAN BYPASS" (trên sơ đồ) để cắt dòng chạy quẩn ngay!'
         });
-      } else if (state.bypassCheckFault && !state.vBypassIso) {
+      } else if (state.bypassCheckFault && !state.vBypassIso && m.pumpRunning) {
         cards.push({
           type: 'ok',
           title: 'ĐÃ XỬ LÝ: Đóng Van Khóa Bypass cô lập sự cố & tháo Rắc-co',
-          desc: 'Nhờ có Van Khóa Bypass và 2 Rắc-co hai đầu Van 1 chiều, bạn đã khóa chặn hoàn toàn dòng chạy quẩn. Máy bơm Delfino 150W ở nhánh dưới vẫn cấp nước bình thường trong lúc bạn tháo Van 1 chiều ra vệ sinh/thay mới!'
+          desc: 'Trong mô hình, van khóa bypass chặn dòng chạy quẩn; nhánh bơm vẫn cấp nước. Việc tháo lắp thực tế cần xác định đủ các điểm cô lập và xả áp.'
         });
       } else if (!state.vBypassIso && !m.pumpRunning) {
         cards.push({
@@ -527,45 +472,14 @@
         cards.push({
           type: 'ok',
           title: 'Nhánh Bypass cải tiến (2 Rắc-co + 1 Van khóa + Y-34)',
-          desc: 'Thiết kế bổ sung 2 Rắc-co và 1 Van khóa trên nhánh Bypass giúp bạn tháo rời hoặc cô lập Van 1 chiều trong 2 phút mà không cần cưa ống hay ngừng cấp nước.'
+          desc: 'Mô phỏng nhánh bypass Ø34 với van một chiều, hai rắc-co và van khóa.'
         });
       }
 
-      // 2. Evaluate Delfino WZB-150A Suitability
-      if (state.pumpWatts === 150 && m.activeFixtureCount >= 3) {
-        cards.push({
-          type: 'warning',
-          title: `Delfino WZB-150A (Qmax 2.1m³/h) hơi đuối khi mở ${m.activeFixtureCount} vòi cùng lúc`,
-          desc: 'Với công suất 150W (35 lít/phút), máy đáp ứng hoàn hảo cho 1–2 thiết bị đồng thời. Nếu gia đình thường xuyên mở 3–4 vòi cùng lúc, bạn nên chọn dòng 250W – 450W.'
-        });
-      } else {
-        cards.push({
-          type: 'ok',
-          title: `${state.pumpModelName} (${state.pumpWatts}W) đáp ứng tốt nhu cầu`,
-          desc: `Cột áp Hmax 25m, lưu lượng ${state.pumpMaxFlowM3h} m³/h và họng ra 25mm (chuẩn ren Ø34) khớp hoàn toàn với trục ống Ø34, cho áp lực tại vòi đạt ${m.wcColdBar} bar êm và an toàn.`
-        });
-      }
-
-      // 3. Check Vent Pipe status
-      if (m.ventOverflowing) {
-        cards.push({
-          type: 'danger',
-          title: 'Trào nước lên mái qua Ống hơi!',
-          desc: 'Ống hơi đang để hở tự do khi bơm tăng áp chạy. Áp lực bơm đẩy nước trào ngược lên đỉnh ống hơi. Hãy chuyển sang "Van 1 chiều hút khí".'
-        });
-      } else if (!m.pumpRunning && m.bypassCheckOpen && state.ventMode === 'closed') {
-        cards.push({
-          type: 'warning',
-          title: 'Hiện tượng "E khí" (Chân không) làm giảm 62% tốc độ nước!',
-          desc: 'Khi mất điện chảy qua Bypass, việc khóa kín ống hơi bằng van tay tạo áp suất âm ghì dòng nước lại. Nên lắp Van 1 chiều lá lật hướng xuống trên ống hơi để tự động hút khí bù áp.'
-        });
-      } else {
-        cards.push({
-          type: 'ok',
-          title: 'Xử lý Ống hơi & Tự chảy khi mất điện chuẩn kỹ thuật',
-          desc: 'Van 1 chiều hút khí trên ống hơi kết hợp ngã nối nghiêng Y-34 (45°) giúp nước tự chảy rất thoáng khi cúp điện và không bị trào mái khi bơm chạy.'
-        });
-      }
+      cards.push({ type: 'info', title: state.pumpModelName + ' — kết quả minh họa',
+        desc: 'Đầu vào: ' + state.pumpTargetBar + ' bar, ' + state.pumpMaxFlowM3h + ' m³/h. Áp lạnh mô phỏng tại vòi: ' + m.wcColdBar + ' bar. Chưa đối chiếu đường đặc tính bơm thực tế.' });
+      cards.push({ type: state.ventMode === 'closed' ? 'warning' : 'info', title: 'Ống hơi NLMT: ' + (state.ventMode === 'open' ? 'để hở (hiện trạng)' : 'tình huống thử'),
+        desc: 'NLMT lấy nước trước bơm. Mô hình không suy ra trào ống hơi từ áp bơm lạnh; tình huống van đóng/hút khí không phải hướng dẫn thay đổi lắp đặt.' });
 
       // 4. Hot vs Cold Water Pressure Balance
       const diff = m.wcColdBar - m.hotOutBar;
@@ -591,7 +505,7 @@
           danger: 'bg-rose-950/45 border-rose-500/50 text-rose-200',
           info: 'bg-sky-950/40 border-sky-500/40 text-sky-200'
         }[c.type];
-        const badgeText = { ok: 'ĐẠT CHUẨN', warning: 'LƯU Ý', danger: 'SỰ CỐ', info: 'THÔNG TIN' }[c.type];
+        const badgeText = { ok: 'MÔ PHỎNG', warning: 'LƯU Ý', danger: 'SỰ CỐ', info: 'THÔNG TIN' }[c.type];
         return `
           <div class="p-3 rounded-xl border ${styles} flex flex-col gap-1">
             <div class="flex items-center justify-between gap-2">
@@ -608,38 +522,7 @@
     // DYNAMIC BOM & SPECIFICATION SELECTOR TABLE
     // =========================================================================
     function renderBomTable() {
-      const dnMap = { 27: 'Ø27mm (Ren 3/4" - DN20)', 34: 'Ø34mm (Ren 1" - DN25)', 42: 'Ø42mm (Ren 1-1/4" - DN32)' };
-      const pipeSpec = dnMap[state.pipeDiameterMm];
-
-      const rows = [
-        {
-          item: '1. Máy bơm tăng áp (Nhánh dưới)',
-          spec: `${state.pumpModelName} • Công suất: ${state.pumpWatts}W • Hmax: ${Math.round(state.pumpTargetBar * 12.5)}m • Qmax: ${state.pumpMaxFlowM3h} m³/h • Họng hút/xả: 25mm (Ren 34mm) • Nhiệt độ: ≤80°C`
-        },
-        {
-          item: '2. Cụm bảo trì Nhánh Bypass (Đặt trên)',
-          spec: `01 × Van 1 chiều lá lật ${pipeSpec} (loại có nắp vặn vệ sinh) + 02 × Rắc-co 34 (lắp 2 đầu van 1 chiều) + 01 × Van khóa Bypass 34 (cô lập khi van 1 chiều bị hở)`
-        },
-        {
-          item: '3. Cụm bảo trì Nhánh Bơm (Đặt dưới)',
-          spec: `02 × Van khóa 34 (Hút & Xả) + 02 × Rắc-co 34 lắp sát hai đầu máy bơm giúp tháo rời bơm không cần cắt ống`
-        },
-        {
-          item: '4. Phụ kiện đấu trục (Y-34 & T-34)',
-          spec: `01 × Chữ Y-34 (Lơi 45° đón nhánh Bypass vào trục đứng) + 02 × Chữ T-34 (01 chia nhánh sau Y-lọc + 01 đấu ngang đầu xả bơm vào trục đứng)`
-        },
-        {
-          item: '5. Lọc cặn, Ống hơi & Nhánh NLMT',
-          spec: `01 × Y-lọc 34 + 01 × Van tổng 34 + 01 × Van 1 chiều lá lật 27/34 (lắp ngược hút khí trên đỉnh ống hơi) + 01 × Van khóa cấp NLMT + 01 × Van 1 chiều nước nóng`
-        }
-      ];
-
-      if (state.hotBooster) {
-        rows.push({
-          item: '6. Bơm phụ Nước Nóng',
-          spec: `01 × Bơm tăng áp điện tử đầu Inox 304 chịu nhiệt 100°C (125W - 150W) lắp tại đầu ra bình NLMT`
-        });
-      }
+      const rows = getBomRows(state);
 
       const tbody = document.getElementById('bom-table-body');
       tbody.innerHTML = rows.map(r => `

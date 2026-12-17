@@ -1,6 +1,6 @@
 # Mô phỏng hệ thống bơm tăng áp
 
-Mô phỏng tương tác hệ thống cấp nước, bơm và bypass bằng HTML/JavaScript thuần. Phiên bản cấu trúc: v0.1.0.
+Mô phỏng tương tác hệ thống cấp nước, bơm và bypass bằng HTML/JavaScript thuần. Phiên bản: v0.2.0.
 
 Mở `bom-tang-ap-mo-phong.html` bằng trình duyệt. Cần mạng để tải Tailwind CDN và Google Fonts. Không cần cài dependency để mở trang.
 
@@ -25,6 +25,6 @@ Mở `bom-tang-ap-mo-phong.html` bằng trình duyệt. Cần mạng để tải
 
 ## Trạng thái
 
-Mô phỏng mặc định dùng Delfino WZB-150A; hồ sơ gốc ghi Awashi ASm-150. BOSS chưa xác nhận cấu hình thực tế. Thông số và cách bố trí van trong hồ sơ cần được đối chiếu nguồn thiết bị và hiện trường trước khi áp dụng thi công. Phép tính đang giữ quy tắc minh họa của bản gốc.
+BOSS đã xác nhận Awashi ASm-150; NLMT trước bơm, ống hơi hở; chính/bypass Ø34, cấp NLMT giảm Ø34 → Ø27, nóng xuống Ø27. Chỉ minh họa, không mô phỏng mức bồn/cạn nước. Áp và lưu lượng còn là giả định; xem [thông tin còn thiếu](docs/can-xac-nhan.md).
 
 Repo: https://github.com/hailt88/bomtangap
