@@ -26,13 +26,13 @@ Chạy `node --test` với Node.js 22+. Hiện có 32 ca: 16 ca bảo toàn hàn
 
 Trang có chu kỳ minh họa 4 giây bơm bật → 4 giây bypass tự chảy → 4 giây bơm bật lại. Chu kỳ cập nhật cột nước, áp túi khí, Q lạnh, khí nạp và Q tràn theo từng frame; có nút Đặt lại để khôi phục trạng thái ban đầu.
 
-Kiểm tra trình duyệt sau thay đổi giao diện: tải trang, chuyển đủ 5 kịch bản, đổi preset/thanh trượt, nhấp van, bật/tắt vòi và sao chép vật tư. Kiểm thử tính toán không thay thế bước này.
+Kiểm tra trình duyệt là bước thủ công do BOSS chủ động thực hiện khi cần: tải trang, chuyển đủ 5 kịch bản, đổi preset/thanh trượt, nhấp van, bật/tắt vòi và sao chép vật tư. Tôi không tự mở trình duyệt và không tự chạy Playwright/browser-check; chỉ thực hiện khi BOSS yêu cầu rõ ràng. Kiểm thử tính toán không thay thế bước này.
 
 ## Quyết định v0.2.0
 
 NLMT lấy nước trước bơm, ống hơi mặc định hở. Bỏ giảm áp/trào do ống hơi NLMT khỏi nhánh lạnh; từ v0.2.1 điều khiển ống hơi chuyển sang nhánh lạnh, không thay đổi ống hơi NLMT. Áp/lưu lượng mặc định không phải thông số Awashi đã xác minh.
 
-Kiểm tra trình duyệt tùy chọn: cài playwright vào thư mục công cụ riêng; đặt PLAYWRIGHT_MODULE tới package đó; chạy node scripts/browser-check.cjs với Chrome đã cài. Đặt VISUAL_OUTPUT để lưu ảnh 5 kịch bản và báo cáo nhãn. Script thử viewport 1440/390 px, preset/tùy chỉnh, kịch bản, van, vòi và nút sao chép. Trang không cần công cụ này để sử dụng.
+Playwright/browser-check chỉ là công cụ tùy chọn dành cho phiên được BOSS yêu cầu trực tiếp: cài playwright vào thư mục công cụ riêng; đặt PLAYWRIGHT_MODULE tới package đó; chạy `node scripts/browser-check.cjs` với Chrome đã cài. Đặt VISUAL_OUTPUT để lưu ảnh 5 kịch bản và báo cáo nhãn. Trang không cần công cụ này để sử dụng và tôi không tự khởi chạy công cụ này.
 
 Trên màn hình nhỏ, SVG giữ chiều rộng tối thiểu 820 px và cuộn ngang để đọc nhãn.
 

@@ -4,6 +4,8 @@ Mô phỏng tương tác hệ thống cấp nước, bơm và bypass bằng HTML
 
 Mở `bom-tang-ap-mo-phong.html` bằng trình duyệt. Cần mạng để tải Tailwind CDN và Google Fonts. Không cần cài dependency để mở trang.
 
+Quy tắc kiểm thử: tôi không tự mở trình duyệt và không tự chạy Playwright/browser-check. BOSS sẽ tự kiểm thử thực tế trên trình duyệt, hoặc yêu cầu tôi chạy kiểm tra tự động khi cần.
+
 ## Tài liệu
 
 - [Hệ thống và vật tư](docs/he-thong.md)
