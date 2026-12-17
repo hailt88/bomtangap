@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Phỏng Kỹ Thuật Hệ Thống Bơm Tăng Áp & Cấp Nước Sinh Hoạt</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Blueprint Grid Pattern */
+    .blueprint-grid {
+      background-color: #f4f8fb;
+      background-image:
+        linear-gradient(to right, rgba(30, 64, 175, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 64, 175, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(30, 64, 175, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 64, 175, 0.16) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    }
+
+    /* Animated water flow dashes */
+    @keyframes flowDash {
+      from {
+        stroke-dashoffset: 36;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    .flow-stream {
+      stroke-dasharray: 10 8;
+      animation: flowDash var(--flow-duration, 1s) linear infinite;
+      transition: stroke-width 0.3s ease, opacity 0.3s ease;
+    }
+    .flow-stopped {
+      animation: none;
+      opacity: 0 !important;
+    }
+
+    /* Spinning pump impeller */
+    @keyframes spinImpeller {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+    .pump-spinning {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: spinImpeller var(--spin-speed, 0.7s) linear infinite;
+    }
+
+    /* Interactive SVG nodes */
+    .svg-interactive {
+      cursor: pointer;
+      transition: filter 0.18s ease, transform 0.18s ease;
+    }
+    .svg-interactive:hover {
+      filter: drop-shadow(0px 0px 6px rgba(37, 99, 235, 0.55));
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
+
+  <!-- HEADER -->
+  <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 shadow-inner">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">MÔ PHỎNG HỆ THỐNG BƠM TĂNG ÁP & ĐƯỜNG BYPASS CẢI TIẾN (DELFINO WZB-150A)</h1>
+            <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Bản vẽ thi công Ø34 hoàn chỉnh
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Nhấp trực tiếp vào từng Van / Bơm / Van 1 chiều trên sơ đồ hoặc chọn 5 kịch bản vận hành & xử lý sự cố bên phải</p>
+        </div>
+      </div>
+
+      <!-- 5 QUICK SCENARIO BUTTONS -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="applyScenario('normal')" id="btn-scen-normal" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-blue-600 text-white border-blue-500 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+          1. Bình thường (Delfino 150W)
+        </button>
+        <button onclick="applyScenario('power_outage')" id="btn-scen-power_outage" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          2. Mất điện (Qua Y-34 Bypass)
+        </button>
+        <button onclick="applyScenario('pump_maint')" id="btn-scen-pump_maint" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
+          <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+          3. Bảo trì / Tháo bơm
+        </button>
+        <button onclick="applyScenario('bypass_leak')" id="btn-scen-bypass_leak" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          4. Sự cố: Hở van 1 chiều (Chạy quẩn)
+        </button>
+        <button onclick="applyScenario('bypass_maint')" id="btn-scen-bypass_maint" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          5. Thay van 1 chiều Bypass (Bơm vẫn chạy)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-[1600px] w-full mx-auto px-4 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- LEFT/CENTER COLUMN: INTERACTIVE WIREFRAME CANVAS + DIAGNOSTICS (8 COLS) -->
+    <div class="lg:col-span-8 flex flex-col gap-4">
+
+      <!-- TOP LIVE TELEMETRY STRIP -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <!-- Gauge 1: Tank Static Pressure -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Áp Đầu Vào (T-34 Phải)</span>
+            <span class="text-[11px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-800 text-sky-300" id="tele-tank-head">3.5m</span>
+          </div>
+          <div class="mt-1.5 flex items-baseline gap-1.5">
+            <span class="text-xl sm:text-2xl font-bold font-mono-tech text-white" id="tele-static-bar">0.35</span>
+            <span class="text-xs text-slate-400 font-medium">bar</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-400 truncate" id="tele-tank-status">Nước từ bồn sẵn sàng</div>
+        </div>
+
+        <!-- Gauge 2: Booster Pump & Y-34 Node -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Áp Tại T-34 & Y-34</span>
+            <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300" id="tele-pump-badge">ĐANG CHẠY</span>
+          </div>
+          <div class="mt-1.5 flex items-baseline gap-1.5">
+            <span class="text-xl sm:text-2xl font-bold font-mono-tech text-cyan-400" id="tele-pump-bar">2.45</span>
+            <span class="text-xs text-slate-400 font-medium">bar</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-400 truncate" id="tele-bypass-status">Bypass Y-34: ĐÓNG KÍN</div>
+        </div>
+
+        <!-- Gauge 3: Cold Water at WC -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nước Sinh Hoạt (WC)</span>
+            <span class="text-[11px] font-mono-tech px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300" id="tele-cold-flow">32 L/p</span>
+          </div>
+          <div class="mt-1.5 flex items-baseline gap-1.5">
+            <span class="text-xl sm:text-2xl font-bold font-mono-tech text-blue-400" id="tele-wc-cold-bar">2.28</span>
+            <span class="text-xs text-slate-400 font-medium">bar</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-400 truncate" id="tele-wc-quality">Tia vòi sen rất mạnh</div>
+        </div>
+
+        <!-- Gauge 4: Hot Water at WC -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nước Nóng (WC)</span>
+            <span class="text-[11px] font-mono-tech px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300" id="tele-hot-flow">9 L/p</span>
+          </div>
+          <div class="mt-1.5 flex items-baseline gap-1.5">
+            <span class="text-xl sm:text-2xl font-bold font-mono-tech text-orange-400" id="tele-wc-hot-bar">0.32</span>
+            <span class="text-xs text-slate-400 font-medium">bar</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-400 truncate" id="tele-hot-balance">Chênh áp nóng/lạnh</div>
+        </div>
+      </div>
+
+      <!-- BLUEPRINT WIREFRAME SVG CONTAINER -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+        <!-- Canvas Toolbar -->
+        <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-200">Bản Vẽ Kỹ Thuật: Nhánh Trên (Bypass + 2 Rắc-co + Van Khóa + Y-34) & Nhánh Dưới (Delfino 150W + T-34)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1.5 rounded bg-blue-600 inline-block"></span> Nước bơm áp cao (T-34)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1.5 rounded bg-sky-400 inline-block"></span> Tự chảy Bypass (Y-34)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1.5 rounded bg-rose-500 inline-block"></span> Dòng chạy quẩn (Khi hở van 1 chiều)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1.5 rounded bg-orange-500 inline-block"></span> Nước nóng NLMT</span>
+          </div>
+        </div>
+
+        <!-- SVG BLUEPRINT -->
+        <div class="blueprint-grid relative w-full overflow-x-auto">
+          <svg id="plumbing-svg" viewBox="0 0 1120 680" class="w-full h-auto min-w-[820px] select-none">
+            <defs>
+              <!-- Arrowhead markers -->
+              <marker id="arrow-navy" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0f294a" />
+              </marker>
+              <marker id="arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284c7" />
+              </marker>
+              <marker id="arrow-hot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#ea580c" />
+              </marker>
+              <marker id="arrow-air" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#059669" />
+              </marker>
+              <marker id="arrow-danger" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#dc2626" />
+              </marker>
+              <!-- Tank water gradient -->
+              <linearGradient id="tankWaterGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38"/>
+                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.62"/>
+              </linearGradient>
+              <!-- Solar Heater gradient -->
+              <linearGradient id="hotWaterGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#f97316" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#dc2626" stop-opacity="0.6"/>
+              </linearGradient>
+            </defs>
+
+            <!-- ========================================================================= -->
+            <!-- 1. TOP SUPPLY PIPE (NƯỚC CẤP VÀO BỒN)                                     -->
+            <!-- ========================================================================= -->
+            <g id="pipe-supply">
+              <path d="M 440 84 L 740 84 L 740 122" fill="none" stroke="#1e3a5f" stroke-width="10" stroke-linecap="square" stroke-linejoin="miter" />
+              <path d="M 440 84 L 740 84 L 740 122" fill="none" stroke="#e2edf8" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter" />
+              <path id="stream-supply" d="M 440 84 L 740 84 L 740 122" fill="none" stroke="#0284c7" stroke-width="4" class="flow-stream" style="--flow-duration: 1.2s;" />
+              <line x1="408" y1="84" x2="432" y2="84" stroke="#0f294a" stroke-width="2" marker-end="url(#arrow-navy)" />
+              <text x="595" y="68" font-size="15.5" font-weight="800" fill="#0f172a" letter-spacing="0.5">NƯỚC CẤP</text>
+            </g>
+
+            <!-- VAN CẤP (Clickable) -->
+            <g id="valve-supply-node" class="svg-interactive" onclick="toggleValve('vSupply')">
+              <circle cx="520" cy="84" r="13.5" fill="#ffffff" stroke="#0f294a" stroke-width="2.5" id="vSupply-circle" />
+              <line x1="510" y1="74" x2="530" y2="94" stroke="#0f294a" stroke-width="2.5" />
+              <line x1="510" y1="94" x2="530" y2="74" stroke="#0f294a" stroke-width="2.5" />
+              <text x="520" y="61" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">VAN CẤP</text>
+              <rect x="496" y="102" width="48" height="15" rx="4" fill="#10b981" id="vSupply-badge" />
+              <text x="520" y="113" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff" id="vSupply-text">MỞ</text>
+            </g>
+
+            <!-- ========================================================================= -->
+            <!-- 2. BỒN NƯỚC & CHÂN ĐẾ THÉP (TOP-RIGHT)                                    -->
+            <!-- ========================================================================= -->
+            <g id="water-tank-group">
+              <!-- Metal Stand (Chân bồn chữ X) -->
+              <g stroke="#1e3a5f" stroke-width="3" fill="none">
+                <line x1="785" y1="242" x2="750" y2="388" />
+                <line x1="793" y1="242" x2="758" y2="388" />
+                <line x1="915" y1="242" x2="950" y2="388" />
+                <line x1="907" y1="242" x2="942" y2="388" />
+                <line x1="766" y1="328" x2="934" y2="328" stroke-width="4" />
+                <line x1="756" y1="362" x2="944" y2="362" stroke-width="2.5" />
+                <line x1="790" y1="244" x2="930" y2="326" stroke-width="2" />
+                <line x1="910" y1="244" x2="770" y2="326" stroke-width="2" />
+                <line x1="850" y1="328" x2="850" y2="388" stroke-width="2.5" />
+              </g>
+
+              <!-- Tank Body -->
+              <rect x="690" y="122" width="320" height="120" rx="38" fill="#ffffff" stroke="#1e3a5f" stroke-width="3.5" />
+              <clipPath id="tankClip">
+                <rect x="692" y="124" width="316" height="116" rx="36" />
+              </clipPath>
+              <g clip-path="url(#tankClip)">
+                <rect id="tank-water-rect" x="690" y="144" width="320" height="100" fill="url(#tankWaterGrad)" />
+                <line id="tank-water-surface" x1="690" y1="144" x2="1010" y2="144" stroke="#0284c7" stroke-width="2" stroke-dasharray="6 4" />
+              </g>
+              <line x1="722" y1="124" x2="722" y2="240" stroke="#1e3a5f" stroke-width="2.5" />
+              <line x1="978" y1="124" x2="978" y2="240" stroke="#1e3a5f" stroke-width="2.5" />
+
+              <!-- Tank Labels -->
+              <text x="850" y="184" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">BỒN NƯỚC</text>
+              <text x="850" y="207" text-anchor="middle" font-size="12" font-weight="700" fill="#0c4a6e" class="font-mono-tech" id="svg-tank-info">Độ cao: 3.5m | Áp tĩnh: 0.35 bar</text>
+            </g>
+
+            <!-- ========================================================================= -->
+            <!-- 3. ĐẦU RA BỒN NƯỚC: VAN TỔNG + Y-LỌC (SLOPED PIPE)                        -->
+            <!-- ========================================================================= -->
+            <g id="pipe-tank-outlet">
+              <!-- Sloped pipe from bottom-left of tank (694, 198) down-left to (585, 270) -->
+              <path d="M 694 198 L 585 270 L 545 270" fill="none" stroke="#1e3a5f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 694 198 L 585 270 L 545 270" fill="none" stroke="#e2edf8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Animated Water Stream -->
+              <path id="stream-tank-out" d="M 694 198 L 585 270 L 545 270" fill="none" stroke="#0284c7" stroke-width="6" class="flow-stream" />
+
+              <!-- Y-LỌC (Strainer) on sloped pipe at (620, 247) -->
+              <g id="y-strainer-node" class="svg-interactive" onclick="toggleValve('yFilterClean')" transform="translate(620, 247) rotate(-33.5)">
+                <rect x="-18" y="-9" width="36" height="18" rx="3" fill="#ffffff" stroke="#0f294a" stroke-width="2.5" />
+                <path d="M -4 9 L 12 32 L 24 23 L 10 9" fill="#ffffff" stroke="#0f294a" stroke-width="2.5" />
+                <line x1="10" y1="35" x2="27" y2="22" stroke="#0f294a" stroke-width="3.5" />
+                <line x1="-2" y1="-5" x2="15" y2="24" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="3 2" id="y-filter-mesh" />
+              </g>
+              <text x="655" y="290" font-size="13" font-weight="800" fill="#0f172a">Y-LỌC</text>
+              <text x="655" y="304" font-size="10" font-weight="700" fill="#059669" id="y-filter-status-txt">(Sạch - 100%)</text>
+
+              <!-- VAN TỔNG on sloped pipe at (662, 219) -->
+              <g id="valve-main-node" class="svg-interactive" onclick="toggleValve('vMain')" transform="translate(662, 219) rotate(-33.5)">
+                <polygon points="-14,-10 14,10 14,-10 -14,10" fill="#10b981" stroke="#0f294a" stroke-width="2.2" id="vMain-poly" />
+                <line x1="0" y1="0" x2="0" y2="-18" stroke="#0f294a" stroke-width="2.5" />
+                <line x1="-9" y1="-18" x2="9" y2="-18" stroke="#0f294a" stroke-width="3" />
+              </g>
+              <text x="625" y="190" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">VAN TỔNG</text>
+              <rect x="601" y="195" width="48" height="15" rx="4" fill="#10b981" id="vMain-badge" />
+              <text x="625" y="206" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff" id="vMain-text">MỞ</text>
+            </g>
+
+            <!-- ========================================================================= -->
+            <!-- 4. NHÁNH CẤP NƯỚC NÓNG NLMT (TÁCH NGAY SAU Y-LỌC, TRƯỚC BƠM/BYPASS)       -->
+            <!-- ========================================================================= -->
+            <g id="pipe-hot-supply">
+              <!-- Taps off at (578, 270), goes down to (578, 432), then slopes down-right to (740, 462) -->
+              <path d="M 578 270 L 578 432 L 740 462" fill="none" stroke="#1e3a5f" stroke-width="11.5" stroke-linejoin="round" />
+              <path d="M 578 270 L 578 432 L 740 462" fill="none" stroke="#e2edf8" stroke-width="7" stroke-linejoin="round" />
+              <path id="stream-hot-in" d="M 578 270 L 578 432 L 740 462" fill="none" stroke="#0284c7" stroke-width="4.5" class="flow-stream" />
+
+              <!-- Direction arrow above hot supply pipe -->
+              <line x1="600" y1="422" x2="640" y2="430" stroke="#0f294a" stroke-width="2" marker-end="url(#arrow-navy)" />
+
+              <!-- VAN NƯỚC NÓNG (Clickable) -->
+              <g id="valve-hot-node" class="svg-interactive" onclick="toggleValve('vHotIn')" transform="translate(668, 449) rotate(10.5)">
+                <polygon points="-14,-10 14,10 14,-10 -14,10" fill="#10b981" stroke="#0f294a" stroke-width="2.2" id="vHotIn-poly" />
+                <line x1="0" y1="0" x2="0" y2="-17" stroke="#0f294a" stroke-width="2.5" />
+                <line x1="-9" y1="-17" x2="9" y2="-17" stroke="#0f294a" stroke-width="3" />
+              </g>
+              <text x="678" y="414" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">VAN NƯỚC NÓNG</text>
+              <rect x="654" y="419" width="48" height="14" rx="3.5" fill="#10b981" id="vHotIn-badge" />
+              <text x="678" y="429" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff" id="vHotIn-text">MỞ</text>
+            </g>
+
+            <!-- ========================================================================= -->
+            <!-- 5. TRỤC ỐNG ĐỨNG BÊN TRÁI (ỐNG HƠI -> Y-34 -> T-34 -> WC)                 -->
+            <!-- ========================================================================= -->
+            <g id="pipe-main-riser">
+              <!-- Vertical Pipe: From top of Ống Hơi (240, 62) straight down to WC (240, 455) -->
+              <path d="M 240 62 L 240 455" fill="none" stroke="#1e3a5f" stroke-width="15" />
+              <line x1="215" y1="60" x2="265" y2="60" stroke="#1e3a5f" stroke-width="3.5" />
+              <path d="M 240 62 L 240 455" fill="none" stroke="#e2edf8" stroke-width="9.5" />
+
+              <!-- Animated Stream: Segment between Y-34 (240, 310) and T-34 (240, 375) -->
+              <!-- Normal Gravity: goes DOWN (310 -> 375) -->
+              <path id="stream-riser-mid" d="M 240 310 L 240 375" fill="none" stroke="#0284c7" stroke-width="6.5" class="flow-stream flow-stopped" />
+
+              <!-- Backflow Stream UP Riser (375 -> 310) when Check Valve is Leaking & Bypass Valve is Open -->
+              <path id="stream-riser-backflow" d="M 240 375 L 240 310" fill="none" stroke="#ef4444" stroke-width="6.5" class="flow-stream flow-stopped" />
+
+              <!-- Static high-pressure column indicator between T-34 and Y-34 when pump is running & check valve holds -->
+              <path id="riser-pressure-lock-bar" d="M 240 375 L 240 310 L 280 270 L 415 270" fill="none" stroke="#2563eb" stroke-width="5" stroke-opacity="0.45" stroke-dasharray="3 3" />
+
+              <!-- Animated Stream: From T-34 (240, 375) down into WC (240, 455) -->
+              <path id="stream-to-wc" d="M 240 375 L 240 455" fill="none" stroke="#1d4ed8" stroke-width="7" class="flow-stream" />
+
+              <!-- Animated Stream: Overflow up Ống hơi (only active if vent valve is left OPEN while pump runs!) -->
+              <path id="stream-vent-overflow" d="M 240 375 L 240 62" fill="none" stroke="#ef4444" stroke-width="6" class="flow-stream flow-stopped" />
+
+              <!-- Overflow fountain spray at top of Ống Hơi when error occurs -->
+              <g id="vent-overflow-spray" class="hidden">
+                <path d="M 240 58 Q 215 28 195 52" fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="4 3" />
+                <path d="M 240 58 Q 265 28 285 52" fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="4 3" />
+                <rect x="135" y="16" width="210" height="22" rx="5" fill="#dc2626" />
+                <text x="240" y="31" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">CẢNH BÁO: TRÀO NƯỚC QUA ỐNG HƠI!</text>
+              </g>
+
+              <!-- Air intake arrows going DOWN when in gravity mode & Vacuum Breaker opens -->
+              <g id="vent-air-intake" class="hidden">
+                <line x1="218" y1="78" x2="218" y2="135" stroke="#059669" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#arrow-air)" />
+                <text x="210" y="108" text-anchor="end" font-size="11" font-weight="800" fill="#059669">Hút khí bù áp</text>
+              </g>
+
+              <!-- Label: ỐNG HƠI -->
+              <text x="258" y="128" font-size="17" font-weight="800" fill="#0f172a">ỐNG HƠI</text>
+
+              <!-- VAN 1 CHIỀU HÚT KHÍ / KHÓA ỐNG HƠI (Clickable at x=240, y=195) -->
+              <g id="valve-vent-node" class="svg-interactive" onclick="cycleVentMode()" transform="translate(240, 195)">
+                <circle cx="0" cy="0" r="15" fill="#ffffff" stroke="#0f294a" stroke-width="2.5" id="vent-circle" />
+                <line x1="-10" y1="-10" x2="10" y2="10" stroke="#0f294a" stroke-width="2.2" />
+                <line x1="-10" y1="10" x2="10" y2="-10" stroke="#0f294a" stroke-width="2.2" />
+                <line x1="-15" y1="0" x2="-24" y2="0" stroke="#0f294a" stroke-width="2.5" />
+                <line x1="-24" y1="-8" x2="-24" y2="8" stroke="#0f294a" stroke-width="3" />
+              </g>
+              <text x="205" y="185" text-anchor="end" font-size="12.5" font-weight="800" fill="#0f172a">VAN ỐNG HƠI</text>
+              <rect x="76" y="191" width="130" height="18" rx="4" fill="#0284c7" id="vent-mode-badge" />
+              <text x="141" y="203" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" id="vent-mode-text">VAN 1 CHIỀU HÚT KHÍ</text>
+            </g>
+
+            <!-- ========================================================================= -->
+            <!-- 6. NHÁNH TRÊN: ĐƯỜNG BYPASS CẢI TIẾN (CÓ VAN KHÓA BYPASS + 2 RẮC-CO)       -->
+            <!--    Từ T-34 Phải (545, 270) đi qua: RẮC-CO -> VAN 1 CHIỀU -> RẮC-CO ->     -->
+            <!--    VAN KHÓA BYPASS -> lài 45° xuống Y-34 tại Trục Ống Đứng (240, 310)      -->
+            <!-- ========================================================================= -->
+            <g id="pipe-bypass-upper">
+              <!-- Outer & Inner Pipe for Upper Bypass Branch -->
+              <path d="M 545 270 L 280 270 L 240 310" fill="none" stroke="#1e3a5f" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" />
+              <path d="M 545 270 L 280 270 L 240 310" fill="none" stroke="#e2edf8" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+
+              <!-- Animated Forward Water Stream through Upper Bypass (Right -> Left -> 45° down into Y-34) -->
+              <path id="stream-bypass" d="M 545 270 L 280 270 L 240 310" fill="none" stroke="#0284c7" stroke-width="5.5" class="flow-stream flow-stopped" />
+
+              <!-- Animated REVERSE Backflow Stream (Left -> Right) when Check Valve fails/leaks & Bypass Valve is Open -->
+              <path id="stream-bypass-backflow" d="M 240 310 L 280 270 L 545 270" fill="none" stroke="#ef4444" stroke-width="6" class="flow-stream flow-stopped" />
+
+              <!-- Backflow warning indicator arrow above Bypass when short-cycling occurs -->
+              <g id="bypass-backflow-alert" class="hidden">
+                <line x1="340" y1="248" x2="475" y2="248" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrow-danger)" />
+                <rect x="315" y="182" width="210" height="20" rx="4" fill="#dc2626" />
+                <text x="420" y="196" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">DÒNG CHẠY QUẨN NGƯỢC VỀ HÚT BƠM!</text>
+              </g>
+
+              <!-- PHỤ KIỆN Y-34 (Chữ Y / Lơi 45° nối vào trục đứng tại 240, 310) -->
+              <g id="fitting-y34-left">
+                <rect x="230" y="284" width="20" height="5" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="1.8" />
+                <rect x="230" y="320" width="20" height="5" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="1.8" />
+                <g transform="translate(260, 290) rotate(-45)">
+                  <rect x="-3" y="-10" width="6" height="20" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="1.8" />
+                </g>
+                <path d="M 272 270 A 20 20 0 0 1 260 288" fill="none" stroke="#0284c7" stroke-width="1.8" />
+                <text x="288" y="295" font-size="11" font-weight="800" fill="#0369a1" class="font-mono-tech">45°</text>
+                <rect x="252" y="303" width="42" height="18" rx="4" fill="#0f172a" />
+                <text x="273" y="316" text-anchor="middle" font-size="11.5" font-weight="800" fill="#38bdf8" class="font-mono-tech">Y-34</text>
+              </g>
+
+              <!-- PHỤ KIỆN T-34 PHẢI (Chia nhánh Bypass đi thẳng & Nhánh Bơm rẽ 90° xuống tại 545, 270) -->
+              <g id="fitting-t34-right">
+                <rect x="556" y="260" width="5" height="20" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="1.8" />
+                <rect x="528" y="260" width="5" height="20" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="1.8" />
+                <rect x="535" y="283" width="20" height="5" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="1.8" />
+                <rect x="494" y="292" width="42" height="18" rx="4" fill="#0f172a" />
+                <text x="515" y="305" text-anchor="middle" font-size="11.5" font-weight="800" fill="#38bdf8" class="font-mono-tech">T-34</text>
+              </g>
+
+              <!-- (B1) VAN KHÓA BYPASS (Added isolation valve at x=318, y=270) -->
+              <g id="valve-bypass-iso-node" class="svg-interactive" onclick="toggleValve('vBypassIso')" transform="translate(318, 270)">
+                <polygon points="-12,-9 12,9 12,-9 -12,9" fill="#10b981" stroke="#0f294a" stroke-width="2.2" id="vBypassIso-poly" />
+                <line x1="0" y1="0" x2="0" y2="-16" stroke="#0f294a" stroke-width="2.5" />
+                <line x1="-8" y1="-16" x2="8" y2="-16" stroke="#0f294a" stroke-width="3" />
+              </g>
+              <text x="318" y="232" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">VAN BYPASS</text>
+              <rect x="296" y="236" width="44" height="14" rx="3" fill="#10b981" id="vBypassIso-badge" />
+              <text x="318" y="246" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff" id="vBypassIso-text">MỞ</text>
+
+              <!-- (B2) RẮC-CO BYPASS TRÁI (At x=366, y=270) -->
+              <g id="union-bypass-left" transform="translate(366, 270)">
+                <rect x="-9" y="-8" width="18" height="16" rx="2" fill="#ffffff" stroke="#0f294a" stroke-width="2" />
+                <rect x="-4" y="-11" width="8" height="22" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="2" />
+              </g>
+              <text x="366" y="296" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">RẮC-CO</text>
+
+              <!-- (B3) VAN 1 CHIỀU LÁ LẬT TRÊN NHÁNH BYPASS (Centered at x=425, y=270 pointing LEFT) -->
+              <!-- Click to toggle between Normal vs Leaking/Stuck Open fault! -->
+              <g id="bypass-check-node" class="svg-interactive" onclick="toggleBypassCheckFault()" transform="translate(425, 270)">
+                <rect x="-28" y="-15" width="56" height="30" rx="5" fill="#ffffff" stroke="#0f294a" stroke-width="2.5" id="bypass-check-box" />
+                <!-- Top inspection cap (Nắp vặn bảo trì) -->
+                <rect x="-10" y="-20" width="20" height="5" rx="1.5" fill="#94a3b8" stroke="#0f294a" stroke-width="1.8" />
+                <!-- Seat stop on right side -->
+                <line x1="13" y1="-12" x2="13" y2="12" stroke="#0f294a" stroke-width="3" />
+                <!-- Hinge pivot at top-right (13, -11) and dynamic swing flap -->
+                <circle cx="13" cy="-11" r="2.5" fill="#0f294a" />
+                <line id="bypass-flap-line" x1="13" y1="-11" x2="13" y2="11" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" />
+                <!-- Flow direction arrow inside check valve (pointing LEFT) -->
+                <path d="M 4 0 L -16 0 M -10 -5 L -17 0 L -10 5" fill="none" stroke="#0f294a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+
+              <!-- (B4) RẮC-CO BYPASS PHẢI (At x=484, y=270) -->
+              <g id="union-bypass-right" transform="translate(484, 270)">
+                <rect x="-9" y="-8" width="18" height="16" rx="2" fill="#ffffff" stroke="#0f294a" stroke-width="2" />
+                <rect x="-4" y="-11" width="8" height="22" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="2" />
+              </g>
+              <text x="484" y="296" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">RẮC-CO</text>
+
+              <text x="425" y="216" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">ĐƯỜNG BYPASS (VAN 1 CHIỀU RẮC-CO + VAN KHÓA)</text>
+              <text x="425" y="233" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626" id="bypass-valve-subtext">Van lá lật: ĐÓNG KÍN (Áp bơm từ T-34 dâng lên khóa ngược)</text>
+            </g>
+
+            <!-- ========================================================================= -->
+            <!-- 7. NHÁNH DƯỚI: CỤM BƠM TĂNG ÁP DELFINO WZB-150A NỐI TRỤC ĐỨNG BẰNG T-34    -->
+            <!-- ========================================================================= -->
+            <g id="pipe-pump-lower">
+              <!-- Outer & Inner Pipe for Lower Pump Branch -->
+              <path d="M 545 270 L 545 375 L 240 375" fill="none" stroke="#1e3a5f" stroke-width="14" stroke-linejoin="miter" stroke-linecap="butt" />
+              <path d="M 545 270 L 545 375 L 240 375" fill="none" stroke="#e2edf8" stroke-width="9" stroke-linejoin="miter" stroke-linecap="butt" />
+
+              <!-- Animated Water Stream: Inlet drop to Pump (545,270 -> 545,375 -> 420,375) -->
+              <path id="stream-pump-in" d="M 545 270 L 545 375 L 420 375" fill="none" stroke="#0284c7" stroke-width="6" class="flow-stream" />
+              <!-- Animated Water Stream: Pump Discharge to T-34 Left (390,375 -> 240,375) -->
+              <path id="stream-pump-out" d="M 390 375 L 240 375" fill="none" stroke="#1d4ed8" stroke-width="6.5" class="flow-stream" />
+
+              <!-- PHỤ KIỆN T-34 TRÁI (Đấu ngang từ Cụm Bơm vào Trục Đứng tại 240, 375) -->
+              <g id="fitting-t34-left">
+                <rect x="230" y="357" width="20" height="5" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="1.8" />
+                <rect x="230" y="388" width="20" height="5" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="1.8" />
+                <rect x="255" y="365" width="5" height="20" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="1.8" />
+                <rect x="180" y="366" width="42" height="18" rx="4" fill="#0f172a" />
+                <text x="201" y="379" text-anchor="middle" font-size="11.5" font-weight="800" fill="#38bdf8" class="font-mono-tech">T-34</text>
+              </g>
+
+              <!-- Direction arrow showing RIGHT-TO-LEFT flow into T-34 -->
+              <line x1="286" y1="358" x2="262" y2="358" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)" />
+
+              <!-- (1) VAN KHÓA HÚT (At x=508, y=375) -->
+              <g id="valve-suction-node" class="svg-interactive" onclick="toggleValve('vPumpIn')" transform="translate(508, 375)">
+                <polygon points="-13,-10 13,10 13,-10 -13,10" fill="#10b981" stroke="#0f294a" stroke-width="2.2" id="vPumpIn-poly" />
+                <line x1="0" y1="0" x2="0" y2="-17" stroke="#0f294a" stroke-width="2.5" />
+                <line x1="-8" y1="-17" x2="8" y2="-17" stroke="#0f294a" stroke-width="3" />
+              </g>
+              <text x="508" y="334" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">VAN KHÓA HÚT</text>
+              <rect x="486" y="339" width="44" height="14" rx="3" fill="#10b981" id="vPumpIn-badge" />
+              <text x="508" y="349" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff" id="vPumpIn-text">MỞ</text>
+
+              <!-- (2) RẮC-CO HÚT (At x=462, y=375) -->
+              <g id="union-in-node" transform="translate(462, 375)">
+                <rect x="-10" y="-9" width="20" height="18" rx="2" fill="#ffffff" stroke="#0f294a" stroke-width="2.2" />
+                <rect x="-4.5" y="-12" width="9" height="24" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="2.2" />
+              </g>
+              <text x="462" y="404" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">RẮC-CO</text>
+
+              <!-- (3) MÁY BƠM TĂNG ÁP DELFINO WZB-150A (Centered at x=405, y=375) -->
+              <g id="booster-pump-node" class="svg-interactive" onclick="toggleValve('pumpPower')" transform="translate(405, 375)">
+                <polygon points="-22,22 22,22 15,32 -15,32" fill="#e2e8f0" stroke="#0f294a" stroke-width="2.5" />
+                <circle cx="0" cy="0" r="27" fill="#e0f2fe" stroke="#0f294a" stroke-width="3" id="pump-casing-circle" />
+                <g id="pump-impeller-svg" class="pump-spinning">
+                  <circle cx="0" cy="0" r="20" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="6 6" />
+                </g>
+                <!-- BOLD BLUE ARROW POINTING LEFT -->
+                <polygon points="-17,0 7,-13 7,-5 17,-5 17,5 7,5 7,13" fill="#0284c7" stroke="#0f294a" stroke-width="1.8" id="pump-arrow-poly" />
+                <circle cx="19" cy="-19" r="5.5" fill="#10b981" stroke="#0f172a" stroke-width="1.5" id="pump-led" />
+              </g>
+              <text x="405" y="315" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a" id="svg-pump-title">DELFINO WZB-150A</text>
+              <rect x="350" y="320" width="110" height="17" rx="4" fill="#1d4ed8" id="pump-status-badge" />
+              <text x="405" y="332" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" id="pump-status-text">150W • ĐANG ĐẨY</text>
+              <text x="405" y="423" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a" id="svg-pump-sublabel">CỤM BƠM ĐẶT DƯỚI (Hmax 25m • Qmax 2.1m³/h • Ren 34)</text>
+
+              <!-- (4) RẮC-CO XẢ (At x=348, y=375) -->
+              <g id="union-out-node" transform="translate(348, 375)">
+                <rect x="-10" y="-9" width="20" height="18" rx="2" fill="#ffffff" stroke="#0f294a" stroke-width="2.2" />
+                <rect x="-4.5" y="-12" width="9" height="24" rx="1.5" fill="#cbd5e1" stroke="#0f294a" stroke-width="2.2" />
+              </g>
+              <text x="348" y="404" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">RẮC-CO</text>
+
+              <!-- (5) VAN KHÓA XẢ (At x=302, y=375) -->
+              <g id="valve-discharge-node" class="svg-interactive" onclick="toggleValve('vPumpOut')" transform="translate(302, 375)">
+                <polygon points="-13,-10 13,10 13,-10 -13,10" fill="#10b981" stroke="#0f294a" stroke-width="2.2" id="vPumpOut-poly" />
+                <line x1="0" y1="0" x2="0" y2="-17" stroke="#0f294a" stroke-width="2.5" />
+                <line x1="-8" y1="-17" x2="8" y2="-17" stroke="#0f294a" stroke-width="3" />
+              </g>
+              <text x="302" y="334" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">VAN KHÓA XẢ</text>
+              <rect x="280" y="339" width="44" height="14" rx="3" fill="#10b981" id="vPumpOut-badge" />
+              <text x="302" y="349" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff" id="vPumpOut-text">MỞ</text>
+            </g>
+
+            <!-- ========================================================================= -->
+            <!-- 8. BÌNH NƯỚC NÓNG NLMT (BOTTOM-RIGHT) & ĐƯỜNG NƯỚC NÓNG SANG WC            -->
+            <!-- ========================================================================= -->
+            <g id="hot-water-system">
+              <!-- Pipe from Nước Nóng (740, 505) going left-up-left into WC (280, 455) -->
+              <path d="M 740 505 L 455 462 L 280 462" fill="none" stroke="#1e3a5f" stroke-width="11.5" stroke-linejoin="round" />
+              <path d="M 740 505 L 455 462 L 280 462" fill="none" stroke="#fff7ed" stroke-width="7" stroke-linejoin="round" />
+              <path id="stream-hot-out" d="M 740 505 L 455 462 L 280 462" fill="none" stroke="#ea580c" stroke-width="4.5" class="flow-stream" />
+
+              <!-- Direction arrow under hot output pipe (pointing LEFT toward WC) -->
+              <line x1="560" y1="492" x2="505" y2="484" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-hot)" />
+              <text x="415" y="486" text-anchor="middle" font-size="14.5" font-weight="800" fill="#9a3412">ĐƯỜNG NƯỚC NÓNG</text>
+
+              <!-- VAN 1 CHIỀU NƯỚC NÓNG -->
+              <g id="hot-check-valve" transform="translate(650, 491) rotate(8.6)">
+                <rect x="-16" y="-9" width="32" height="18" rx="3" fill="#ffffff" stroke="#9a3412" stroke-width="2" />
+                <path d="M 6 0 L -8 0 M -3 -4 L -9 0 L -3 4" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" />
+              </g>
+              <text x="646" y="520" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9a3412">VAN 1 CHIỀU NÓNG</text>
+
+              <!-- OPTIONAL HOT WATER BOOSTER PUMP -->
+              <g id="hot-pump-svg-group" class="svg-interactive hidden" onclick="toggleHotBooster()" transform="translate(555, 477) rotate(8.6)">
+                <circle cx="0" cy="0" r="17" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5" />
+                <polygon points="-10,0 5,-8 5,8" fill="#ea580c" />
+                <text x="0" y="-22" text-anchor="middle" font-size="10" font-weight="800" fill="#ea580c">BƠM NÓNG</text>
+              </g>
+
+              <!-- BÌNH NƯỚC NÓNG BOX (Bottom-Right) -->
+              <rect x="740" y="420" width="260" height="105" rx="6" fill="#ffffff" stroke="#1e3a5f" stroke-width="3.5" />
+              <rect x="743" y="450" width="254" height="72" rx="4" fill="url(#hotWaterGrad)" />
+              <text x="870" y="472" text-anchor="middle" font-size="20" font-weight="800" fill="#0f172a">BÌNH NƯỚC NÓNG NLMT</text>
+              <text x="870" y="493" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c2d12" id="svg-solar-sub">Bồn bảo ôn hở (Cấp nước trước bơm)</text>
+              <text x="870" y="511" text-anchor="middle" font-size="11" font-weight="700" fill="#9a3412" class="font-mono-tech" id="svg-hot-out-bar">Áp đầu ra: 0.32 bar</text>
+            </g>
+
+            <!-- ========================================================================= -->
+            <!-- 9. KHỐI WC / CÁC PHÒNG BÊN DƯỚI (BOTTOM-LEFT)                              -->
+            <!-- ========================================================================= -->
+            <g id="wc-room-box">
+              <text x="155" y="426" text-anchor="end" font-size="13.5" font-weight="800" fill="#0f172a">NƯỚC SINH HOẠT</text>
+              <line x1="222" y1="400" x2="222" y2="442" stroke="#0f294a" stroke-width="2" marker-end="url(#arrow-navy)" />
+
+              <rect x="95" y="455" width="260" height="190" rx="8" fill="#ffffff" stroke="#1e3a5f" stroke-width="3.5" />
+
+              <!-- Header inside WC -->
+              <rect x="98" y="458" width="254" height="36" fill="#eff6ff" />
+              <text x="115" y="481" font-size="18" font-weight="900" fill="#0f172a">WC (PHÒNG BÊN DƯỚI)</text>
+              <text x="342" y="480" text-anchor="end" font-size="11" font-weight="700" fill="#1e40af" id="wc-active-count-txt">Mở: 2 vòi</text>
+
+              <!-- Animated Shower Visual inside WC -->
+              <g transform="translate(125, 510)">
+                <path d="M 0 30 L 0 5 L 28 5 L 34 12" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round" />
+                <polygon points="26,12 42,12 46,18 22,18" fill="#475569" />
+                <g id="wc-shower-spray" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3">
+                  <line x1="25" y1="20" x2="16" y2="62" />
+                  <line x1="31" y1="20" x2="27" y2="62" />
+                  <line x1="37" y1="20" x2="39" y2="62" />
+                  <line x1="43" y1="20" x2="50" y2="62" />
+                </g>
+              </g>
+
+              <!-- Live Metrics Readout inside WC Box -->
+              <g transform="translate(198, 516)">
+                <text x="0" y="12" font-size="11" font-weight="700" fill="#475569">ÁP LỰC TẠI VÒI:</text>
+                <text x="0" y="32" font-size="18" font-weight="800" fill="#1d4ed8" class="font-mono-tech" id="svg-wc-pressure">2.28 bar</text>
+                <text x="0" y="52" font-size="11" font-weight="700" fill="#475569">TỔNG LƯU LƯỢNG:</text>
+                <text x="0" y="70" font-size="16" font-weight="800" fill="#0f766e" class="font-mono-tech" id="svg-wc-flow">41.0 L/phút</text>
+              </g>
+
+              <!-- Mixer Balance Status Bar at bottom of WC -->
+              <rect x="110" y="606" width="230" height="26" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />
+              <text x="225" y="623" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b" id="svg-wc-mixer-msg">Vòi sen: Nước mạnh ổn định</text>
+            </g>
+
+            <!-- ========================================================================= -->
+            <!-- 10. INLINE PRESSURE MANOMETER BADGES ON PIPES                              -->
+            <!-- ========================================================================= -->
+            <!-- Manometer 1: Before T-34 Right (Static head after Y-filter) -->
+            <g transform="translate(545, 232)">
+              <rect x="-40" y="-12" width="80" height="22" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+              <text x="0" y="3" text-anchor="middle" font-size="11" font-weight="700" fill="#38bdf8" class="font-mono-tech" id="mano-in">0.35 bar</text>
+            </g>
+
+            <!-- Manometer 2: At Y-34 Upper Node -->
+            <g transform="translate(178, 305)">
+              <rect x="-44" y="-12" width="88" height="22" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+              <text x="0" y="3" text-anchor="middle" font-size="10.5" font-weight="700" fill="#38bdf8" class="font-mono-tech" id="mano-y34">Y-34: 2.45b</text>
+            </g>
+
+            <!-- Manometer 3: After Pump / At T-34 Lower Node -->
+            <g transform="translate(178, 342)">
+              <rect x="-44" y="-12" width="88" height="22" rx="5" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5" />
+              <text x="0" y="3" text-anchor="middle" font-size="10.5" font-weight="700" fill="#60a5fa" class="font-mono-tech" id="mano-out">T-34: 2.45b</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Quick Interactive Valve Bar Underneath Blueprint -->
+        <div class="p-3 bg-slate-900/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-slate-400 font-medium">
+            Mẹo: Nhấp vào <strong class="text-slate-200">Van Bypass / Van 1 Chiều / Bơm</strong> trên sơ đồ hoặc thao tác nhanh tại đây:
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="toggleValve('pumpPower')" id="quick-pump" class="px-2.5 py-1 rounded text-xs font-semibold bg-blue-600 text-white">Nguồn Bơm: BẬT</button>
+            <button onclick="toggleValve('vBypassIso')" id="quick-vBypassIso" class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-600/30 text-emerald-300 border border-emerald-500/40">Van Khóa Bypass: MỞ</button>
+            <button onclick="toggleBypassCheckFault()" id="quick-checkFault" class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-600/30 text-emerald-300 border border-emerald-500/40">Van 1 Chiều: TỐT (Kín)</button>
+            <button onclick="toggleValve('vPumpIn')" id="quick-vPumpIn" class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-600/30 text-emerald-300 border border-emerald-500/40">Van Hút: MỞ</button>
+            <button onclick="toggleValve('vPumpOut')" id="quick-vPumpOut" class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-600/30 text-emerald-300 border border-emerald-500/40">Van Xả: MỞ</button>
+            <button onclick="toggleValve('vHotIn')" id="quick-vHotIn" class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-600/30 text-emerald-300 border border-emerald-500/40">Van Nước Nóng: MỞ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SMART ENGINEERING DIAGNOSTICS & ALERTS -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            Phân Tích Kỹ Thuật & Cảnh Báo Vận Hành Thời Gian Thực
+          </h2>
+          <span class="text-xs text-slate-400" id="diag-summary-count">Đang kiểm tra 5 tiêu chí kỹ thuật</span>
+        </div>
+        <div id="diagnostics-container" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: PUMP & VALVE TUNING + BOM SPECIFICATION TABLE (4 COLS) -->
+    <div class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- CARD 1: DELFINO WZB-150A NAMEPLATE & PUMP SELECTION -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-white">1. Thông Số Máy Bơm (Delfino WZB-150A)</h2>
+            <p class="text-xs text-slate-400">Đã nạp đúng thông số thực tế trên tem máy của bạn</p>
+          </div>
+          <span class="px-2 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-mono-tech font-bold" id="pump-power-label">150W</span>
+        </div>
+
+        <!-- Digital Nameplate Summary Badge -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 grid grid-cols-3 gap-2 text-[11px]">
+          <div>
+            <span class="text-slate-400 block">Model / Công suất:</span>
+            <span class="font-bold text-cyan-300 font-mono-tech" id="plate-model">WZB-150A (150W)</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Cột áp / Lưu lượng:</span>
+            <span class="font-bold text-white font-mono-tech" id="plate-hq">H: 25m | Q: 2.1m³/h</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Họng ra / Nhiệt độ:</span>
+            <span class="font-bold text-emerald-300 font-mono-tech">25mm (Ø34) | ≤80°C</span>
+          </div>
+        </div>
+
+        <!-- Pump Model Presets -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Đổi thử giữa bơm Delfino WZB-150A và các dòng công suất lớn hơn:</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="selectPumpPreset(150, 2.0, 2.1, 'relay', 'Delfino WZB-150A')" id="preset-150" class="pump-preset-btn py-2 px-2 rounded-lg text-xs font-bold border border-blue-500 bg-blue-600 text-white text-left">
+              <div>Delfino 150W</div>
+              <div class="text-[10px] font-normal opacity-90">Hmax 25m • 2.1m³/h</div>
+            </button>
+            <button onclick="selectPumpPreset(250, 2.5, 3.0, 'relay', 'Bơm Điện Tử 250W')" id="preset-250" class="pump-preset-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 text-left">
+              <div>Bơm 250W</div>
+              <div class="text-[10px] font-normal text-slate-400">Hmax 30m • 3.0m³/h</div>
+            </button>
+            <button onclick="selectPumpPreset(450, 3.2, 4.2, 'inverter', 'Bơm Inverter 450W')" id="preset-450" class="pump-preset-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 text-left">
+              <div>Inverter 450W</div>
+              <div class="text-[10px] font-normal text-slate-400">Hmax 36m • 4.2m³/h</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bypass Fault & Maintenance Simulator Box -->
+        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-300">Kiểm tra sự cố & bảo trì Nhánh Bypass:</span>
+            <span class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">2 Rắc-co + 1 Van khóa</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="toggleBypassCheckFault()" id="btn-sim-fault" class="py-1.5 px-2 rounded-lg text-xs font-semibold border border-emerald-500/40 bg-emerald-600/20 text-emerald-200 transition">
+              Van 1 Chiều: Đóng Kín Tốt
+            </button>
+            <button onclick="toggleValve('vBypassIso')" id="btn-sim-bypass-iso" class="py-1.5 px-2 rounded-lg text-xs font-semibold border border-emerald-500/40 bg-emerald-600/20 text-emerald-200 transition">
+              Van Khóa Bypass: Đang MỞ
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-snug" id="bypass-maint-hint">
+            Khi Van 1 chiều bị kẹt rác/hở lá van làm nước bơm chạy quẩn qua Y-34, bạn chỉ cần đóng <strong>Van Khóa Bypass</strong> để cắt dòng quẩn và tháo 2 Rắc-co vệ sinh van.
+          </p>
+        </div>
+
+        <!-- Slider: Target Pump Pressure (Bar / mH2O) -->
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold text-slate-300">Áp lực làm việc thực tế của bơm ($H_{work}$):</span>
+            <span class="font-mono-tech font-bold text-cyan-400" id="lbl-pump-bar">2.0 bar (Hmax 25m)</span>
+          </div>
+          <input type="range" id="slider-pump-bar" min="1.2" max="4.0" step="0.1" value="2.0" oninput="updateFromSliders()" class="w-full accent-blue-500 cursor-pointer" />
+        </div>
+
+        <!-- Slider: Max Flow Rate (m3/h) -->
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold text-slate-300">Lưu lượng tối đa ($Q_{max}$):</span>
+            <span class="font-mono-tech font-bold text-cyan-400" id="lbl-pump-qmax">2.1 m³/h (35 L/p)</span>
+          </div>
+          <input type="range" id="slider-pump-qmax" min="1.5" max="5.4" step="0.3" value="2.1" oninput="updateFromSliders()" class="w-full accent-blue-500 cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- CARD 2: BUILDING GEOMETRY, VALVES & FIXTURES -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3.5">
+        <div class="border-b border-slate-800 pb-2">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-white">2. Độ Cao Bồn, Cỡ Ống & Loại Van</h2>
+          <p class="text-xs text-slate-400">Kiểm tra khả năng tự chảy khi cúp điện & cân bằng áp</p>
+        </div>
+
+        <!-- Slider: Tank Height above WC -->
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold text-slate-300">Độ cao từ Bồn Nước xuống WC ($H_{tĩnh}$):</span>
+            <span class="font-mono-tech font-bold text-sky-400" id="lbl-tank-height">3.5 m (0.35 bar)</span>
+          </div>
+          <input type="range" id="slider-tank-height" min="1.5" max="12.0" step="0.5" value="3.5" oninput="updateFromSliders()" class="w-full accent-sky-400 cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
+            <span>1.5m (Áp mái sát tầng)</span>
+            <span>4.5m (1.5 tầng)</span>
+            <span>12m (3-4 tầng)</span>
+          </div>
+        </div>
+
+        <!-- Main Pipe Diameter & Bypass Check Valve Type -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Cỡ ống trục chính:</label>
+            <select id="select-pipe-size" onchange="updateFromSliders()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-blue-500">
+              <option value="27">Ống Ø27 (DN20)</option>
+              <option value="34" selected>Ống Ø34 (DN25 - Chuẩn)</option>
+              <option value="42">Ống Ø42 (DN32)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Van 1 chiều Bypass:</label>
+            <select id="select-bypass-valve" onchange="updateFromSliders()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-blue-500">
+              <option value="swing" selected>Lá lật (Mở nhạy 0.12 bar)</option>
+              <option value="spring">Lò xo (Nặng > 0.45 bar)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Vent Pipe Configuration & Hot Water Pump Option -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Thiết bị trên Ống hơi:</label>
+            <select id="select-vent-mode" onchange="onSelectVentChange()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-blue-500">
+              <option value="check_air" selected>Van 1 chiều hút khí (Chuẩn)</option>
+              <option value="closed">Khóa tay đóng kín (E khí)</option>
+              <option value="open">Để hở tự do (Trào nước)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Bơm phụ Nước Nóng:</label>
+            <button onclick="toggleHotBooster()" id="btn-hot-booster" class="w-full py-1.5 px-2.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 truncate">
+              Tắt (Nước nóng tự chảy)
+            </button>
+          </div>
+        </div>
+
+        <!-- Active WC Fixtures (Simulating Demand) -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Thiết bị đang mở sử dụng tại các phòng / WC:</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="toggleFixture('shower')" id="fix-shower" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-blue-500 bg-blue-600/20 text-blue-200 flex items-center justify-between">
+              <span>🚿 Vòi sen tắm</span>
+              <span class="font-mono-tech text-[11px]">14 L/p</span>
+            </button>
+            <button onclick="toggleFixture('lavabo')" id="fix-lavabo" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-blue-500 bg-blue-600/20 text-blue-200 flex items-center justify-between">
+              <span>🚰 Vòi Lavabo / Bếp</span>
+              <span class="font-mono-tech text-[11px]">9 L/p</span>
+            </button>
+            <button onclick="toggleFixture('washer')" id="fix-washer" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-400 flex items-center justify-between">
+              <span>🧺 Máy giặt cấp nước</span>
+              <span class="font-mono-tech text-[11px]">15 L/p</span>
+            </button>
+            <button onclick="toggleFixture('toilet')" id="fix-toilet" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-400 flex items-center justify-between">
+              <span>🚽 Xả bồn cầu / Sen</span>
+              <span class="font-mono-tech text-[11px]">10 L/p</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3: RECOMMENDED EQUIPMENT & VALVE BOM -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400">3. Bảng Thông Số Chọn Mua Thiết Bị</h2>
+            <p class="text-xs text-slate-400">Tự động tính toán theo cấu hình bạn đang chọn</p>
+          </div>
+          <button onclick="copyBomToClipboard()" id="btn-copy-bom" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            <span id="copy-btn-text">Sao chép</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-1.5 pr-2 font-semibold">Hạng mục</th>
+                <th class="py-1.5 px-2 font-semibold">Thông số kỹ thuật khuyến nghị</th>
+              </tr>
+            </thead>
+            <tbody id="bom-table-body" class="divide-y divide-slate-800/70 text-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // SIMULATION STATE (DEFAULT: DELFINO WZB-150A)
+    // =========================================================================
+    const state = {
+      scenario: 'normal',
+      pumpModelName: 'Delfino WZB-150A',
+      // Valves (true = OPEN, false = CLOSED)
+      vSupply: true,
+      vMain: true,
+      yFilterClean: true, // true = 100% clean, false = partially clogged
+      vHotIn: true,
+      vPumpIn: true,
+      vPumpOut: true,
+      vBypassIso: true,   // Newly added isolation valve on upper Bypass branch
+      pumpPower: true,
+
+      // Fault simulation on Bypass Check Valve
+      bypassCheckFault: false, // false = normal tight seal, true = stuck open / leaking flap
+
+      // Special configurations
+      ventMode: 'check_air', // 'check_air' | 'closed' | 'open'
+      bypassValveType: 'swing', // 'swing' (0.10 bar) | 'spring' (0.45 bar)
+      hotBooster: false,
+
+      // Pump parameters (Default matched to Delfino WZB-150A nameplate: 150W, Hmax 25m (~2.0 bar working), Qmax 2.1 m3/h)
+      pumpWatts: 150,
+      pumpTech: 'relay',    // 'inverter' | 'relay'
+      pumpTargetBar: 2.0,   // bar working pressure (Hmax = 25m)
+      pumpMaxFlowM3h: 2.1,  // m3/h (35 L/min)
+
+      // Geometry & Pipe
+      tankHeightM: 3.5,     // meters
+      pipeDiameterMm: 34,   // 27, 34, 42
+
+      // Active fixtures in WC
+      fixtures: {
+        shower: true,   // 14 L/min
+        lavabo: true,   // 9 L/min
+        washer: false,  // 15 L/min
+        toilet: false   // 10 L/min
+      }
+    };
+
+    // =========================================================================
+    // SCENARIO PRESETS
+    // =========================================================================
+    function applyScenario(scen) {
+      state.scenario = scen;
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.className = "scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700";
+      });
+      const activeBtn = document.getElementById('btn-scen-' + scen);
+      if (activeBtn) {
+        activeBtn.className = "scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-blue-600 text-white border-blue-500 shadow-sm";
+      }
+
+      if (scen === 'normal') {
+        state.vSupply = true;
+        state.vMain = true;
+        state.yFilterClean = true;
+        state.vHotIn = true;
+        state.vPumpIn = true;
+        state.vPumpOut = true;
+        state.vBypassIso = true;
+        state.bypassCheckFault = false;
+        state.pumpPower = true;
+      } else if (scen === 'power_outage') {
+        state.vMain = true;
+        state.vHotIn = true;
+        state.vPumpIn = true;
+        state.vPumpOut = true;
+        state.vBypassIso = true;
+        state.bypassCheckFault = false;
+        state.pumpPower = false; // Mất điện -> Tự chảy qua Y-34
+      } else if (scen === 'pump_maint') {
+        // Cô lập hoàn toàn máy bơm bằng 2 van khóa trước rắc-co, nước vẫn đi qua Bypass Y-34
+        state.vMain = true;
+        state.vHotIn = true;
+        state.vPumpIn = false;
+        state.vPumpOut = false;
+        state.vBypassIso = true;
+        state.bypassCheckFault = false;
+        state.pumpPower = false;
+      } else if (scen === 'bypass_leak') {
+        // Sự cố: Van 1 chiều Bypass bị kẹt rác/hở lá van trong khi Van khóa Bypass đang mở -> Bơm chạy quẩn!
+        state.vMain = true;
+        state.vHotIn = true;
+        state.vPumpIn = true;
+        state.vPumpOut = true;
+        state.vBypassIso = true;
+        state.bypassCheckFault = true;
+        state.pumpPower = true;
+      } else if (scen === 'bypass_maint') {
+        // Giải pháp: Khóa Van Bypass để chặn dòng chạy quẩn và tháo 2 Rắc-co thay Van 1 chiều, Bơm ở dưới vẫn chạy cấp nước bình thường!
+        state.vMain = true;
+        state.vHotIn = true;
+        state.vPumpIn = true;
+        state.vPumpOut = true;
+        state.vBypassIso = false; // Đóng van khóa Bypass
+        state.bypassCheckFault = true;
+        state.pumpPower = true;
+      }
+
+      runSimulation();
+    }
+
+    // =========================================================================
+    // INTERACTIVE CONTROLS & TOGGLES
+    // =========================================================================
+    function toggleValve(key) {
+      state[key] = !state[key];
+      runSimulation();
+    }
+
+    function toggleBypassCheckFault() {
+      state.bypassCheckFault = !state.bypassCheckFault;
+      runSimulation();
+    }
+
+    function cycleVentMode() {
+      const order = ['check_air', 'closed', 'open'];
+      const idx = order.indexOf(state.ventMode);
+      state.ventMode = order[(idx + 1) % order.length];
+      document.getElementById('select-vent-mode').value = state.ventMode;
+      runSimulation();
+    }
+
+    function onSelectVentChange() {
+      state.ventMode = document.getElementById('select-vent-mode').value;
+      runSimulation();
+    }
+
+    function toggleHotBooster() {
+      state.hotBooster = !state.hotBooster;
+      runSimulation();
+    }
+
+    function selectPumpPreset(watts, bar, qmax, tech, modelName) {
+      state.pumpWatts = watts;
+      state.pumpTargetBar = bar;
+      state.pumpMaxFlowM3h = qmax;
+      if (tech) state.pumpTech = tech;
+      if (modelName) state.pumpModelName = modelName;
+
+      document.getElementById('slider-pump-bar').value = bar;
+      document.getElementById('slider-pump-qmax').value = qmax;
+
+      document.querySelectorAll('.pump-preset-btn').forEach(b => {
+        b.className = "pump-preset-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 text-left";
+      });
+      const active = document.getElementById('preset-' + watts);
+      if (active) {
+        active.className = "pump-preset-btn py-2 px-2 rounded-lg text-xs font-bold border border-blue-500 bg-blue-600 text-white text-left";
+      }
+      runSimulation();
+    }
+
+    function toggleFixture(fixKey) {
+      state.fixtures[fixKey] = !state.fixtures[fixKey];
+      const el = document.getElementById('fix-' + fixKey);
+      if (state.fixtures[fixKey]) {
+        el.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-blue-500 bg-blue-600/20 text-blue-200 flex items-center justify-between";
+      } else {
+        el.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-400 flex items-center justify-between";
+      }
+      runSimulation();
+    }
+
+    function updateFromSliders() {
+      state.pumpTargetBar = parseFloat(document.getElementById('slider-pump-bar').value);
+      state.pumpMaxFlowM3h = parseFloat(document.getElementById('slider-pump-qmax').value);
+      state.tankHeightM = parseFloat(document.getElementById('slider-tank-height').value);
+      state.pipeDiameterMm = parseInt(document.getElementById('select-pipe-size').value, 10);
+      state.bypassValveType = document.getElementById('select-bypass-valve').value;
+
+      const hydraulicPowerIndex = state.pumpTargetBar * state.pumpMaxFlowM3h;
+      if (hydraulicPowerIndex <= 4.5) {
+        state.pumpWatts = 150;
+        state.pumpModelName = 'Delfino WZB-150A';
+      } else if (hydraulicPowerIndex <= 8.2) {
+        state.pumpWatts = 250;
+        state.pumpModelName = 'Bơm Điện Tử 250W';
+      } else {
+        state.pumpWatts = 450;
+        state.pumpModelName = 'Bơm Inverter 450W';
+      }
+
+      runSimulation();
+    }
+
+    // =========================================================================
+    // CORE HYDRAULIC SIMULATION ENGINE
+    // =========================================================================
+    function runSimulation() {
+      // 1. Update slider & nameplate text readouts
+      document.getElementById('pump-power-label').textContent = state.pumpWatts + 'W';
+      const hMaxEst = Math.round(state.pumpTargetBar * 12.5);
+      document.getElementById('lbl-pump-bar').textContent = `${state.pumpTargetBar.toFixed(1)} bar (Hmax ~${hMaxEst}m)`;
+      const maxLpm = Math.round((state.pumpMaxFlowM3h * 1000) / 60);
+      document.getElementById('lbl-pump-qmax').textContent = `${state.pumpMaxFlowM3h.toFixed(1)} m³/h (${maxLpm} L/p)`;
+
+      document.getElementById('plate-model').textContent = `${state.pumpModelName} (${state.pumpWatts}W)`;
+      document.getElementById('plate-hq').textContent = `Hmax: ${hMaxEst}m | Q: ${state.pumpMaxFlowM3h.toFixed(1)}m³/h`;
+
+      const staticBar = +(state.tankHeightM * 0.0981).toFixed(2);
+      document.getElementById('lbl-tank-height').textContent = `${state.tankHeightM.toFixed(1)} m (${staticBar.toFixed(2)} bar)`;
+
+      // 2. Calculate WC Demand
+      const fixtureDemands = {
+        shower: 14,
+        lavabo: 9,
+        washer: 15,
+        toilet: 10
+      };
+      let activeFixtureCount = 0;
+      let nominalColdDemandLpm = 0;
+      Object.keys(state.fixtures).forEach(k => {
+        if (state.fixtures[k]) {
+          activeFixtureCount++;
+          nominalColdDemandLpm += fixtureDemands[k];
+        }
+      });
+
+      const yFactor = state.yFilterClean ? 1.0 : 0.48;
+      const pipeLossFactor = state.pipeDiameterMm === 27 ? 0.18 : (state.pipeDiameterMm === 34 ? 0.08 : 0.04);
+
+      // 3. Determine Cold Water Pathway (Pump Branch vs Bypass Branch & Backflow Loop)
+      let pAfterFilter = state.vMain ? +(staticBar * yFactor).toFixed(2) : 0;
+
+      const pumpPathOpen = state.vMain && state.vPumpIn && state.vPumpOut;
+      // Short-cycling backflow happens if pump is powered, pump valves are open, AND bypass check valve is leaking WHILE bypass isolation valve is still OPEN
+      const bypassBackflowLoop = pumpPathOpen && state.pumpPower && state.bypassCheckFault && state.vBypassIso;
+
+      // Notice: if bypassBackflowLoop is true, pump runs continuously even if 0 fixtures are open in WC!
+      const pumpRunning = pumpPathOpen && state.pumpPower && (activeFixtureCount > 0 || bypassBackflowLoop);
+      const pumpStandbyPressurized = pumpPathOpen && state.pumpPower && activeFixtureCount === 0 && !bypassBackflowLoop;
+
+      let pAfterPumpNode = 0;
+      let bypassCheckOpen = false;
+      let coldFlowLpm = 0;
+      let ventOverflowing = false;
+
+      if (!state.vMain) {
+        pAfterPumpNode = 0;
+        bypassCheckOpen = false;
+        coldFlowLpm = 0;
+      } else if (pumpRunning || pumpStandbyPressurized) {
+        const demandRatio = Math.min(1.35, nominalColdDemandLpm / maxLpm);
+        const techDrop = state.pumpTech === 'inverter' ? (0.12 * demandRatio) : (0.38 * demandRatio);
+        pAfterPumpNode = Math.max(pAfterFilter, +(pAfterFilter + state.pumpTargetBar - techDrop).toFixed(2));
+
+        // If check valve is faulty AND vBypassIso is OPEN, 45% of pump pressure bleeds back into the suction loop!
+        if (bypassBackflowLoop) {
+          pAfterPumpNode = +(pAfterPumpNode * 0.55).toFixed(2);
+          bypassCheckOpen = true; // Stuck open
+        } else {
+          bypassCheckOpen = false;
+        }
+
+        if (state.ventMode === 'open') {
+          ventOverflowing = true;
+          pAfterPumpNode = +(pAfterPumpNode * 0.52).toFixed(2);
+        }
+
+        if (activeFixtureCount > 0) {
+          const pressureBoostMultiplier = Math.sqrt(Math.max(0.2, pAfterPumpNode / 2.0));
+          coldFlowLpm = Math.min(maxLpm, +(nominalColdDemandLpm * pressureBoostMultiplier * yFactor).toFixed(1));
+        } else {
+          coldFlowLpm = 0;
+        }
+      } else {
+        // Pump is OFF or isolated -> Gravity flow via Upper Bypass (requires vBypassIso to be OPEN!)
+        const crackingBar = state.bypassValveType === 'swing' ? 0.10 : 0.45;
+
+        if (!state.vBypassIso) {
+          // User closed the Bypass Isolation Valve while pump is off -> no gravity flow through Bypass
+          bypassCheckOpen = false;
+          pAfterPumpNode = 0;
+        } else if (pAfterFilter >= crackingBar || state.bypassCheckFault) {
+          bypassCheckOpen = true;
+          pAfterPumpNode = +(pAfterFilter - (state.bypassValveType === 'swing' ? 0.01 : 0.22)).toFixed(2);
+        } else {
+          bypassCheckOpen = false;
+          pAfterPumpNode = 0;
+        }
+
+        if (activeFixtureCount > 0 && bypassCheckOpen) {
+          let gravityFactor = Math.sqrt(Math.max(0.05, pAfterPumpNode / 1.65)) * 1.12;
+          if (state.ventMode === 'closed') {
+            gravityFactor *= 0.38;
+          }
+          coldFlowLpm = +(nominalColdDemandLpm * gravityFactor).toFixed(1);
+        } else {
+          coldFlowLpm = 0;
+        }
+      }
+
+      const wcColdBar = activeFixtureCount > 0
+        ? Math.max(0, +(pAfterPumpNode - (coldFlowLpm / 40) * pipeLossFactor).toFixed(2))
+        : pAfterPumpNode;
+
+      // 4. Calculate Solar Hot Water Branch
+      let hotOutBar = 0;
+      let hotFlowLpm = 0;
+      const hotFixturesActive = state.fixtures.shower || state.fixtures.lavabo;
+
+      if (state.vMain && state.vHotIn) {
+        hotOutBar = +(Math.max(0.1, staticBar - 0.03) * yFactor).toFixed(2);
+        if (state.hotBooster) {
+          hotOutBar = +(hotOutBar + state.pumpTargetBar * 0.92).toFixed(2);
+        }
+        if (hotFixturesActive) {
+          const hotDemandBase = (state.fixtures.shower ? 6 : 0) + (state.fixtures.lavabo ? 3.5 : 0);
+          const hotMult = Math.sqrt(Math.max(0.1, hotOutBar / 1.8));
+          hotFlowLpm = +(hotDemandBase * hotMult).toFixed(1);
+        }
+      }
+
+      // 5. Update Visuals, Diagnostics & BOM
+      updateVisuals({
+        staticBar,
+        pAfterFilter,
+        pAfterPumpNode,
+        wcColdBar,
+        coldFlowLpm,
+        hotOutBar,
+        hotFlowLpm,
+        bypassCheckOpen,
+        bypassBackflowLoop,
+        pumpRunning,
+        pumpStandbyPressurized,
+        ventOverflowing,
+        activeFixtureCount,
+        maxLpm
+      });
+
+      renderDiagnostics({
+        staticBar,
+        wcColdBar,
+        coldFlowLpm,
+        hotOutBar,
+        hotFlowLpm,
+        bypassCheckOpen,
+        bypassBackflowLoop,
+        pumpRunning,
+        ventOverflowing,
+        activeFixtureCount,
+        maxLpm
+      });
+      renderBomTable();
+    }
+
+    // =========================================================================
+    // UPDATE SVG & DOM VISUALS
+    // =========================================================================
+    function updateVisuals(metrics) {
+      const {
+        staticBar, pAfterFilter, pAfterPumpNode, wcColdBar, coldFlowLpm,
+        hotOutBar, hotFlowLpm, bypassCheckOpen, bypassBackflowLoop, pumpRunning,
+        pumpStandbyPressurized, ventOverflowing, activeFixtureCount
+      } = metrics;
+
+      // Top telemetry strip
+      document.getElementById('tele-tank-head').textContent = state.tankHeightM.toFixed(1) + 'm';
+      document.getElementById('tele-static-bar').textContent = staticBar.toFixed(2);
+      document.getElementById('tele-tank-status').textContent = state.vMain
+        ? (state.yFilterClean ? 'Van tổng mở • Y-lọc sạch' : 'Cảnh báo: Y-lọc đang bẩn!')
+        : 'Đang khóa Van Tổng!';
+
+      document.getElementById('tele-pump-bar').textContent = pAfterPumpNode.toFixed(2);
+      const pumpBadge = document.getElementById('tele-pump-badge');
+      if (bypassBackflowLoop) {
+        pumpBadge.textContent = 'LỖI CHẠY QUẨN!';
+        pumpBadge.className = 'text-[11px] font-semibold px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300 animate-pulse';
+      } else if (pumpRunning) {
+        pumpBadge.textContent = 'BƠM ĐANG ĐẨY';
+        pumpBadge.className = 'text-[11px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+      } else if (pumpStandbyPressurized) {
+        pumpBadge.textContent = 'NGẮT ÁP CHỜ';
+        pumpBadge.className = 'text-[11px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300';
+      } else if (!state.vPumpIn && !state.vPumpOut) {
+        pumpBadge.textContent = 'CÔ LẬP BẢO TRÌ';
+        pumpBadge.className = 'text-[11px] font-semibold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300';
+      } else {
+        pumpBadge.textContent = 'BƠM TẮT';
+        pumpBadge.className = 'text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300';
+      }
+
+      if (bypassBackflowLoop) {
+        document.getElementById('tele-bypass-status').textContent = 'Hở van 1 chiều -> Nước vòng ngược!';
+      } else if (!state.vBypassIso) {
+        document.getElementById('tele-bypass-status').textContent = 'Đã khóa Van Bypass (Cô lập)';
+      } else {
+        document.getElementById('tele-bypass-status').textContent = bypassCheckOpen
+          ? 'Van 1 chiều Bypass: TỰ MỞ'
+          : 'Van 1 chiều Bypass: ĐÓNG KÍN';
+      }
+
+      document.getElementById('tele-wc-cold-bar').textContent = wcColdBar.toFixed(2);
+      document.getElementById('tele-cold-flow').textContent = coldFlowLpm.toFixed(1) + ' L/p';
+
+      let wcQualityText = 'Đang khóa hết vòi WC';
+      if (activeFixtureCount > 0) {
+        if (wcColdBar >= 1.6) wcQualityText = 'Nước rất mạnh & căng tia';
+        else if (wcColdBar >= 1.0) wcQualityText = 'Áp lực nước ổn định';
+        else if (wcColdBar >= 0.25) wcQualityText = 'Chảy tự nhiên qua Y-34';
+        else wcQualityText = 'Nước quá yếu / Đang khóa!';
+      }
+      document.getElementById('tele-wc-quality').textContent = wcQualityText;
+
+      document.getElementById('tele-wc-hot-bar').textContent = hotOutBar.toFixed(2);
+      document.getElementById('tele-hot-flow').textContent = hotFlowLpm.toFixed(1) + ' L/p';
+      const pressureDiff = Math.abs(wcColdBar - hotOutBar);
+      document.getElementById('tele-hot-balance').textContent = !state.vHotIn
+        ? 'Đang khóa Van Nước Nóng'
+        : (pressureDiff > 1.2 ? `Lệch áp (${pressureDiff.toFixed(1)} bar)` : 'Cân bằng áp nóng - lạnh');
+
+      // SVG Labels & Manometers
+      document.getElementById('svg-tank-info').textContent = `Độ cao: ${state.tankHeightM.toFixed(1)}m | Áp tĩnh: ${staticBar.toFixed(2)} bar`;
+      document.getElementById('mano-in').textContent = pAfterFilter.toFixed(2) + ' bar';
+      document.getElementById('mano-y34').textContent = `Y-34: ${pAfterPumpNode.toFixed(2)}b`;
+      document.getElementById('mano-out').textContent = `T-34: ${pAfterPumpNode.toFixed(2)}b`;
+      document.getElementById('svg-hot-out-bar').textContent = `Áp đầu ra: ${hotOutBar.toFixed(2)} bar`;
+      document.getElementById('svg-wc-pressure').textContent = wcColdBar.toFixed(2) + ' bar';
+      document.getElementById('svg-wc-flow').textContent = (coldFlowLpm + hotFlowLpm).toFixed(1) + ' L/phút';
+      document.getElementById('wc-active-count-txt').textContent = `Mở: ${activeFixtureCount} thiết bị`;
+      document.getElementById('svg-wc-mixer-msg').textContent = wcQualityText;
+
+      document.getElementById('svg-pump-title').textContent = state.pumpModelName.toUpperCase();
+      document.getElementById('svg-pump-sublabel').textContent = `CỤM BƠM ĐẶT DƯỚI (${state.pumpWatts}W • Qmax ${state.pumpMaxFlowM3h}m³/h • Ren 34)`;
+
+      // Update Valve Badges on SVG
+      setValveBadge('vSupply', state.vSupply);
+      setValveBadge('vMain', state.vMain);
+      setValveBadge('vHotIn', state.vHotIn);
+      setValveBadge('vPumpIn', state.vPumpIn);
+      setValveBadge('vPumpOut', state.vPumpOut);
+      setValveBadge('vBypassIso', state.vBypassIso);
+
+      // Y-Filter visual
+      document.getElementById('y-filter-mesh').setAttribute('stroke', state.yFilterClean ? '#0284c7' : '#dc2626');
+      document.getElementById('y-filter-status-txt').textContent = state.yFilterClean ? '(Sạch - 100%)' : '(Bẩn - Tắc 50%!)';
+      document.getElementById('y-filter-status-txt').setAttribute('fill', state.yFilterClean ? '#059669' : '#dc2626');
+
+      // Booster Pump visual on SVG
+      const impeller = document.getElementById('pump-impeller-svg');
+      const pumpLed = document.getElementById('pump-led');
+      const pumpStatusBadge = document.getElementById('pump-status-badge');
+      const pumpStatusText = document.getElementById('pump-status-text');
+      const pumpCasing = document.getElementById('pump-casing-circle');
+
+      if (!state.vPumpIn && !state.vPumpOut) {
+        impeller.style.animationPlayState = 'paused';
+        pumpLed.setAttribute('fill', '#a855f7');
+        pumpStatusBadge.setAttribute('fill', '#7e22ce');
+        pumpStatusText.textContent = 'ĐÃ CÔ LẬP RẮC-CO';
+        pumpCasing.setAttribute('stroke-dasharray', '5 3');
+      } else if (bypassBackflowLoop) {
+        impeller.style.animationPlayState = 'running';
+        impeller.style.setProperty('--spin-speed', '0.28s');
+        pumpLed.setAttribute('fill', '#ef4444');
+        pumpStatusBadge.setAttribute('fill', '#dc2626');
+        pumpStatusText.textContent = `${state.pumpWatts}W • CHẠY QUẨN!`;
+        pumpCasing.removeAttribute('stroke-dasharray');
+      } else if (pumpRunning) {
+        impeller.style.animationPlayState = 'running';
+        const speedSec = Math.max(0.25, 1.1 - state.pumpTargetBar * 0.18);
+        impeller.style.setProperty('--spin-speed', speedSec + 's');
+        pumpLed.setAttribute('fill', '#10b981');
+        pumpStatusBadge.setAttribute('fill', '#1d4ed8');
+        pumpStatusText.textContent = `${state.pumpWatts}W • ĐANG ĐẨY`;
+        pumpCasing.removeAttribute('stroke-dasharray');
+      } else if (pumpStandbyPressurized) {
+        impeller.style.animationPlayState = 'paused';
+        pumpLed.setAttribute('fill', '#38bdf8');
+        pumpStatusBadge.setAttribute('fill', '#0284c7');
+        pumpStatusText.textContent = `${state.pumpWatts}W • NGẮT CHỜ`;
+        pumpCasing.removeAttribute('stroke-dasharray');
+      } else {
+        impeller.style.animationPlayState = 'paused';
+        pumpLed.setAttribute('fill', '#ef4444');
+        pumpStatusBadge.setAttribute('fill', '#475569');
+        pumpStatusText.textContent = `${state.pumpWatts}W • ĐANG TẮT`;
+        pumpCasing.removeAttribute('stroke-dasharray');
+      }
+
+      // Bypass Check Valve Flap & Maintenance Visual
+      const flapLine = document.getElementById('bypass-flap-line');
+      const bypassSub = document.getElementById('bypass-valve-subtext');
+      const checkBox = document.getElementById('bypass-check-box');
+      const backflowAlert = document.getElementById('bypass-backflow-alert');
+      const vTypeLabel = state.bypassValveType === 'swing' ? 'Van lá lật' : 'Van lò xo';
+
+      backflowAlert.classList.toggle('hidden', !bypassBackflowLoop);
+
+      if (!state.vBypassIso) {
+        // Isolated via Van Khóa Bypass for replacement/maintenance
+        flapLine.setAttribute('x2', '2');
+        flapLine.setAttribute('y2', '4');
+        flapLine.setAttribute('stroke', '#0284c7');
+        checkBox.setAttribute('stroke-dasharray', '4 3');
+        bypassSub.textContent = 'ĐÃ KHÓA VAN BYPASS: Tháo 2 Rắc-co thay Van 1 chiều an toàn (Bơm vẫn chạy)';
+        bypassSub.setAttribute('fill', '#0369a1');
+      } else if (bypassBackflowLoop) {
+        // Stuck open while pump runs -> short-cycling loop!
+        flapLine.setAttribute('x2', '-6');
+        flapLine.setAttribute('y2', '-3');
+        flapLine.setAttribute('stroke', '#dc2626');
+        checkBox.removeAttribute('stroke-dasharray');
+        bypassSub.textContent = 'SỰ CỐ: Kẹt/hở lá van 1 chiều! Hãy đóng VAN BYPASS bên trái để cắt dòng quẩn';
+        bypassSub.setAttribute('fill', '#dc2626');
+      } else if (bypassCheckOpen && coldFlowLpm > 0) {
+        flapLine.setAttribute('x2', '-8');
+        flapLine.setAttribute('y2', '-2');
+        flapLine.setAttribute('stroke', '#10b981');
+        checkBox.removeAttribute('stroke-dasharray');
+        bypassSub.textContent = `${vTypeLabel}: ĐANG MỞ (Nước trượt thẳng qua Y-34 45° xuống WC)`;
+        bypassSub.setAttribute('fill', '#059669');
+      } else if (bypassCheckOpen && coldFlowLpm === 0) {
+        flapLine.setAttribute('x2', '6');
+        flapLine.setAttribute('y2', '8');
+        flapLine.setAttribute('stroke', '#0284c7');
+        checkBox.removeAttribute('stroke-dasharray');
+        bypassSub.textContent = `${vTypeLabel}: Sẵn sàng mở qua Y-34 khi mở vòi WC`;
+        bypassSub.setAttribute('fill', '#0284c7');
+      } else {
+        flapLine.setAttribute('x2', '13');
+        flapLine.setAttribute('y2', '11');
+        flapLine.setAttribute('stroke', '#dc2626');
+        checkBox.removeAttribute('stroke-dasharray');
+        bypassSub.textContent = (!state.pumpPower && pAfterFilter < 0.45 && state.bypassValveType === 'spring')
+          ? 'LỖI: Áp bồn không thắng nổi lò xo van 1 chiều!'
+          : `${vTypeLabel}: ĐÓNG KÍN (Áp bơm từ T-34 dâng lên khóa ngược Y-34)`;
+        bypassSub.setAttribute('fill', '#dc2626');
+      }
+
+      // Sync Bypass Fault & Iso buttons in right panel & bottom bar
+      const btnFault = document.getElementById('btn-sim-fault');
+      const quickFault = document.getElementById('quick-checkFault');
+      if (state.bypassCheckFault) {
+        btnFault.textContent = 'Van 1 Chiều: Đang KẸT HỞ (Lỗi)';
+        btnFault.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold border border-rose-500 bg-rose-600/30 text-rose-200 transition';
+        quickFault.textContent = 'Van 1 Chiều: KẸT HỞ (Lỗi)';
+        quickFault.className = 'px-2.5 py-1 rounded text-xs font-semibold bg-rose-600 text-white';
+      } else {
+        btnFault.textContent = 'Van 1 Chiều: Đóng Kín Tốt';
+        btnFault.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold border border-emerald-500/40 bg-emerald-600/20 text-emerald-200 transition';
+        quickFault.textContent = 'Van 1 Chiều: TỐT (Kín)';
+        quickFault.className = 'px-2.5 py-1 rounded text-xs font-semibold bg-emerald-600/30 text-emerald-300 border border-emerald-500/40';
+      }
+
+      const btnBypassIso = document.getElementById('btn-sim-bypass-iso');
+      if (state.vBypassIso) {
+        btnBypassIso.textContent = 'Van Khóa Bypass: Đang MỞ';
+        btnBypassIso.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold border border-emerald-500/40 bg-emerald-600/20 text-emerald-200 transition';
+      } else {
+        btnBypassIso.textContent = 'Van Khóa Bypass: Đang ĐÓNG';
+        btnBypassIso.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold border border-amber-500/50 bg-amber-600/25 text-amber-200 transition';
+      }
+
+      // Vent Pipe Visuals
+      const ventBadge = document.getElementById('vent-mode-badge');
+      const ventText = document.getElementById('vent-mode-text');
+      const ventOverflowSpray = document.getElementById('vent-overflow-spray');
+      const ventAirIntake = document.getElementById('vent-air-intake');
+
+      if (state.ventMode === 'check_air') {
+        ventBadge.setAttribute('fill', '#0284c7');
+        ventText.textContent = 'VAN 1 CHIỀU HÚT KHÍ';
+      } else if (state.ventMode === 'closed') {
+        ventBadge.setAttribute('fill', '#d97706');
+        ventText.textContent = 'KHÓA TAY ĐÓNG KÍN';
+      } else {
+        ventBadge.setAttribute('fill', '#dc2626');
+        ventText.textContent = 'MỞ HỞ HOÀN TOÀN';
+      }
+
+      ventOverflowSpray.classList.toggle('hidden', !ventOverflowing);
+      const showAirIntake = !pumpRunning && !pumpStandbyPressurized && bypassCheckOpen && coldFlowLpm > 0 && state.ventMode !== 'closed';
+      ventAirIntake.classList.toggle('hidden', !showAirIntake);
+
+      // Optional Hot Water Booster visual
+      const hotPumpSvg = document.getElementById('hot-pump-svg-group');
+      const btnHotBooster = document.getElementById('btn-hot-booster');
+      hotPumpSvg.classList.toggle('hidden', !state.hotBooster);
+      if (state.hotBooster) {
+        btnHotBooster.textContent = 'Đang BẬT Bơm Nóng Chịu Nhiệt';
+        btnHotBooster.className = 'w-full py-1.5 px-2.5 rounded-lg text-xs font-semibold border border-orange-500 bg-orange-600/20 text-orange-300 truncate';
+      } else {
+        btnHotBooster.textContent = 'Tắt (Nước nóng tự chảy)';
+        btnHotBooster.className = 'w-full py-1.5 px-2.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 truncate';
+      }
+
+      // Quick bottom buttons sync
+      document.getElementById('quick-pump').textContent = `Nguồn Bơm: ${state.pumpPower ? 'BẬT' : 'TẮT'}`;
+      document.getElementById('quick-pump').className = state.pumpPower
+        ? 'px-2.5 py-1 rounded text-xs font-semibold bg-blue-600 text-white'
+        : 'px-2.5 py-1 rounded text-xs font-semibold bg-slate-700 text-slate-300';
+
+      syncQuickBtn('quick-vBypassIso', 'Van Khóa Bypass', state.vBypassIso);
+      syncQuickBtn('quick-vPumpIn', 'Van Hút', state.vPumpIn);
+      syncQuickBtn('quick-vPumpOut', 'Van Xả', state.vPumpOut);
+      syncQuickBtn('quick-vHotIn', 'Van Nước Nóng', state.vHotIn);
+
+      // Update Animated Water Streams speed & visibility
+      setStreamState('stream-supply', state.vSupply ? 18 : 0, '#0284c7');
+      const totalTankOutFlow = coldFlowLpm + hotFlowLpm + (ventOverflowing ? 20 : 0);
+      setStreamState('stream-tank-out', state.vMain ? totalTankOutFlow : 0, '#0284c7');
+
+      const pumpBranchFlow = (pumpRunning && state.vPumpIn && state.vPumpOut)
+        ? (coldFlowLpm + (ventOverflowing ? 20 : 0) + (bypassBackflowLoop ? 28 : 0))
+        : 0;
+      setStreamState('stream-pump-in', pumpBranchFlow, '#0284c7');
+      setStreamState('stream-pump-out', pumpBranchFlow, '#1d4ed8');
+
+      // Forward gravity flow on Bypass vs Reverse Backflow loop when check valve leaks
+      const bypassForwardFlow = (!pumpRunning && bypassCheckOpen && state.vBypassIso) ? coldFlowLpm : 0;
+      setStreamState('stream-bypass', bypassForwardFlow, '#0284c7');
+      setStreamState('stream-riser-mid', bypassForwardFlow, '#0284c7');
+
+      setStreamState('stream-bypass-backflow', bypassBackflowLoop ? 28 : 0, '#ef4444');
+      setStreamState('stream-riser-backflow', bypassBackflowLoop ? 28 : 0, '#ef4444');
+
+      // Show static pressure lock column between T-34 and Y-34 when pump is pressurized & not looping back
+      const lockBar = document.getElementById('riser-pressure-lock-bar');
+      if (lockBar) {
+        lockBar.classList.toggle('hidden', !((pumpRunning || pumpStandbyPressurized) && !bypassBackflowLoop));
+      }
+
+      const riserColor = pumpRunning ? '#1d4ed8' : '#0284c7';
+      setStreamState('stream-to-wc', coldFlowLpm, riserColor);
+      setStreamState('stream-vent-overflow', ventOverflowing ? 25 : 0, '#ef4444');
+
+      setStreamState('stream-hot-in', (state.vMain && state.vHotIn) ? hotFlowLpm : 0, '#0284c7');
+      setStreamState('stream-hot-out', hotFlowLpm, '#ea580c');
+
+      const showerSpray = document.getElementById('wc-shower-spray');
+      if (coldFlowLpm + hotFlowLpm > 0.5) {
+        showerSpray.classList.remove('hidden');
+        showerSpray.setAttribute('stroke-width', wcColdBar >= 1.6 ? '2.6' : '1.5');
+      } else {
+        showerSpray.classList.add('hidden');
+      }
+    }
+
+    function setValveBadge(idPrefix, isOpen) {
+      const poly = document.getElementById(idPrefix + '-poly');
+      const badge = document.getElementById(idPrefix + '-badge');
+      const text = document.getElementById(idPrefix + '-text');
+      const circle = document.getElementById(idPrefix + '-circle');
+
+      const color = isOpen ? '#10b981' : '#ef4444';
+      if (poly) poly.setAttribute('fill', color);
+      if (circle) circle.setAttribute('stroke', isOpen ? '#0f294a' : '#ef4444');
+      if (badge) badge.setAttribute('fill', color);
+      if (text) text.textContent = isOpen ? 'MỞ' : 'ĐÓNG';
+    }
+
+    function syncQuickBtn(btnId, label, isOpen) {
+      const btn = document.getElementById(btnId);
+      btn.textContent = `${label}: ${isOpen ? 'MỞ' : 'ĐÓNG'}`;
+      btn.className = isOpen
+        ? 'px-2.5 py-1 rounded text-xs font-semibold bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
+        : 'px-2.5 py-1 rounded text-xs font-semibold bg-rose-600/30 text-rose-300 border border-rose-500/40';
+    }
+
+    function setStreamState(elementId, flowLpm, color) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      if (flowLpm <= 0.1) {
+        el.classList.add('flow-stopped');
+      } else {
+        el.classList.remove('flow-stopped');
+        el.setAttribute('stroke', color);
+        // Faster animation for higher flow rate
+        const duration = Math.max(0.22, 1.6 - Math.min(1.3, (flowLpm / 55) * 1.3));
+        el.style.setProperty('--flow-duration', duration.toFixed(2) + 's');
+      }
+    }
+
+    // =========================================================================
+    // SMART ENGINEERING DIAGNOSTICS
+    // =========================================================================
+    function renderDiagnostics(m) {
+      const cards = [];
+
+      // 1. Check Bypass Check Valve Fault & Isolation Solution
+      if (m.bypassBackflowLoop) {
+        cards.push({
+          type: 'danger',
+          title: 'SỰ CỐ: Hở van 1 chiều Bypass làm máy bơm chạy quẩn liên tục!',
+          desc: 'Nước từ đầu xả bơm (T-34) đang dâng lên Y-34 và chảy ngược qua Van 1 chiều bị kẹt về lại đầu hút bơm, làm tụt áp và khiến bơm không thể ngắt. HÃY NHẤP ĐÓNG "VAN BYPASS" (trên sơ đồ) để cắt dòng chạy quẩn ngay!'
+        });
+      } else if (state.bypassCheckFault && !state.vBypassIso) {
+        cards.push({
+          type: 'ok',
+          title: 'ĐÃ XỬ LÝ: Đóng Van Khóa Bypass cô lập sự cố & tháo Rắc-co',
+          desc: 'Nhờ có Van Khóa Bypass và 2 Rắc-co hai đầu Van 1 chiều, bạn đã khóa chặn hoàn toàn dòng chạy quẩn. Máy bơm Delfino 150W ở nhánh dưới vẫn cấp nước bình thường trong lúc bạn tháo Van 1 chiều ra vệ sinh/thay mới!'
+        });
+      } else if (!state.vBypassIso && !m.pumpRunning) {
+        cards.push({
+          type: 'warning',
+          title: 'Đang khóa Van Bypass khi máy bơm tắt',
+          desc: 'Khi mất điện hoặc tắt bơm, bạn nhớ mở lại "VAN BYPASS" để nước từ bồn tự chảy qua Y-34 xuống các phòng bên dưới.'
+        });
+      } else {
+        cards.push({
+          type: 'ok',
+          title: 'Nhánh Bypass cải tiến (2 Rắc-co + 1 Van khóa + Y-34)',
+          desc: 'Thiết kế bổ sung 2 Rắc-co và 1 Van khóa trên nhánh Bypass giúp bạn tháo rời hoặc cô lập Van 1 chiều trong 2 phút mà không cần cưa ống hay ngừng cấp nước.'
+        });
+      }
+
+      // 2. Evaluate Delfino WZB-150A Suitability
+      if (state.pumpWatts === 150 && m.activeFixtureCount >= 3) {
+        cards.push({
+          type: 'warning',
+          title: `Delfino WZB-150A (Qmax 2.1m³/h) hơi đuối khi mở ${m.activeFixtureCount} vòi cùng lúc`,
+          desc: 'Với công suất 150W (35 lít/phút), máy đáp ứng hoàn hảo cho 1–2 thiết bị đồng thời. Nếu gia đình thường xuyên mở 3–4 vòi cùng lúc, bạn nên chọn dòng 250W – 450W.'
+        });
+      } else {
+        cards.push({
+          type: 'ok',
+          title: `${state.pumpModelName} (${state.pumpWatts}W) đáp ứng tốt nhu cầu`,
+          desc: `Cột áp Hmax 25m, lưu lượng ${state.pumpMaxFlowM3h} m³/h và họng ra 25mm (chuẩn ren Ø34) khớp hoàn toàn với trục ống Ø34, cho áp lực tại vòi đạt ${m.wcColdBar} bar êm và an toàn.`
+        });
+      }
+
+      // 3. Check Vent Pipe status
+      if (m.ventOverflowing) {
+        cards.push({
+          type: 'danger',
+          title: 'Trào nước lên mái qua Ống hơi!',
+          desc: 'Ống hơi đang để hở tự do khi bơm tăng áp chạy. Áp lực bơm đẩy nước trào ngược lên đỉnh ống hơi. Hãy chuyển sang "Van 1 chiều hút khí".'
+        });
+      } else if (!m.pumpRunning && m.bypassCheckOpen && state.ventMode === 'closed') {
+        cards.push({
+          type: 'warning',
+          title: 'Hiện tượng "E khí" (Chân không) làm giảm 62% tốc độ nước!',
+          desc: 'Khi mất điện chảy qua Bypass, việc khóa kín ống hơi bằng van tay tạo áp suất âm ghì dòng nước lại. Nên lắp Van 1 chiều lá lật hướng xuống trên ống hơi để tự động hút khí bù áp.'
+        });
+      } else {
+        cards.push({
+          type: 'ok',
+          title: 'Xử lý Ống hơi & Tự chảy khi mất điện chuẩn kỹ thuật',
+          desc: 'Van 1 chiều hút khí trên ống hơi kết hợp ngã nối nghiêng Y-34 (45°) giúp nước tự chảy rất thoáng khi cúp điện và không bị trào mái khi bơm chạy.'
+        });
+      }
+
+      // 4. Hot vs Cold Water Pressure Balance
+      const diff = m.wcColdBar - m.hotOutBar;
+      if (state.vHotIn && diff > 1.25 && !state.hotBooster) {
+        cards.push({
+          type: 'warning',
+          title: `Chênh lệch áp suất Lạnh - Nóng (${m.wcColdBar} vs ${m.hotOutBar} bar)`,
+          desc: 'Nhánh cấp vào bình NLMT tách trước bơm để bảo vệ bình bảo ôn. Nhớ lắp Van 1 chiều ở đầu ra nước nóng để chống nước lạnh đẩy ngược vào bình.'
+        });
+      } else {
+        cards.push({
+          type: 'ok',
+          title: 'Bảo vệ an toàn Bình nước nóng NLMT',
+          desc: 'Nhánh cấp nước vào bình NLMT tách trước bơm tăng áp giúp bình bảo ôn không chịu áp lực cao, không bị trào qua ống thông hơi.'
+        });
+      }
+
+      const container = document.getElementById('diagnostics-container');
+      container.innerHTML = cards.map(c => {
+        const styles = {
+          ok: 'bg-emerald-950/35 border-emerald-500/30 text-emerald-200',
+          warning: 'bg-amber-950/40 border-amber-500/40 text-amber-200',
+          danger: 'bg-rose-950/45 border-rose-500/50 text-rose-200',
+          info: 'bg-sky-950/40 border-sky-500/40 text-sky-200'
+        }[c.type];
+        const badgeText = { ok: 'ĐẠT CHUẨN', warning: 'LƯU Ý', danger: 'SỰ CỐ', info: 'THÔNG TIN' }[c.type];
+        return `
+          <div class="p-3 rounded-xl border ${styles} flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-xs">${c.title}</span>
+              <span class="text-[10px] font-mono-tech font-bold px-1.5 py-0.5 rounded bg-black/30 shrink-0">${badgeText}</span>
+            </div>
+            <p class="text-[11px] leading-relaxed opacity-90">${c.desc}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // DYNAMIC BOM & SPECIFICATION SELECTOR TABLE
+    // =========================================================================
+    function renderBomTable() {
+      const dnMap = { 27: 'Ø27mm (Ren 3/4" - DN20)', 34: 'Ø34mm (Ren 1" - DN25)', 42: 'Ø42mm (Ren 1-1/4" - DN32)' };
+      const pipeSpec = dnMap[state.pipeDiameterMm];
+
+      const rows = [
+        {
+          item: '1. Máy bơm tăng áp (Nhánh dưới)',
+          spec: `${state.pumpModelName} • Công suất: ${state.pumpWatts}W • Hmax: ${Math.round(state.pumpTargetBar * 12.5)}m • Qmax: ${state.pumpMaxFlowM3h} m³/h • Họng hút/xả: 25mm (Ren 34mm) • Nhiệt độ: ≤80°C`
+        },
+        {
+          item: '2. Cụm bảo trì Nhánh Bypass (Đặt trên)',
+          spec: `01 × Van 1 chiều lá lật ${pipeSpec} (loại có nắp vặn vệ sinh) + 02 × Rắc-co 34 (lắp 2 đầu van 1 chiều) + 01 × Van khóa Bypass 34 (cô lập khi van 1 chiều bị hở)`
+        },
+        {
+          item: '3. Cụm bảo trì Nhánh Bơm (Đặt dưới)',
+          spec: `02 × Van khóa 34 (Hút & Xả) + 02 × Rắc-co 34 lắp sát hai đầu máy bơm giúp tháo rời bơm không cần cắt ống`
+        },
+        {
+          item: '4. Phụ kiện đấu trục (Y-34 & T-34)',
+          spec: `01 × Chữ Y-34 (Lơi 45° đón nhánh Bypass vào trục đứng) + 02 × Chữ T-34 (01 chia nhánh sau Y-lọc + 01 đấu ngang đầu xả bơm vào trục đứng)`
+        },
+        {
+          item: '5. Lọc cặn, Ống hơi & Nhánh NLMT',
+          spec: `01 × Y-lọc 34 + 01 × Van tổng 34 + 01 × Van 1 chiều lá lật 27/34 (lắp ngược hút khí trên đỉnh ống hơi) + 01 × Van khóa cấp NLMT + 01 × Van 1 chiều nước nóng`
+        }
+      ];
+
+      if (state.hotBooster) {
+        rows.push({
+          item: '6. Bơm phụ Nước Nóng',
+          spec: `01 × Bơm tăng áp điện tử đầu Inox 304 chịu nhiệt 100°C (125W - 150W) lắp tại đầu ra bình NLMT`
+        });
+      }
+
+      const tbody = document.getElementById('bom-table-body');
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-2 pr-2 font-bold text-slate-300 whitespace-nowrap align-top">${r.item}</td>
+          <td class="py-2 px-2 text-slate-300 leading-snug">${r.spec}</td>
+        </tr>
+      `).join('');
+    }
+
+    function copyBomToClipboard() {
+      const rows = Array.from(document.querySelectorAll('#bom-table-body tr')).map(tr => {
+        const tds = tr.querySelectorAll('td');
+        return `${tds[0].innerText}: ${tds[1].innerText}`;
+      }).join('\n');
+
+      const textToCopy = `BẢNG THÔNG SỐ THIẾT BỊ HỆ THỐNG BƠM TĂNG ÁP & BYPASS:\n${rows}`;
+      const textarea = document.createElement('textarea');
+      textarea.value = textToCopy;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      const btnTxt = document.getElementById('copy-btn-text');
+      btnTxt.textContent = 'Đã chép!';
+      setTimeout(() => { btnTxt.textContent = 'Sao chép'; }, 2000);
+    }
+
+    // Initialize simulation on load
+    window.onload = function () {
+      runSimulation();
+    };
+  </script>
+</body>
+</html>
