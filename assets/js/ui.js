@@ -152,13 +152,6 @@
       renderVentDynamicReadout(metrics, phaseText);
       coldVentAnimationFrame = requestAnimationFrame(animateVentCycle);
     }
-    function cycleSolarCheckMode() {
-      const modes = ['good', 'stuck_open', 'reversed', 'blocked'];
-      state.solarInletCheckMode = modes[(modes.indexOf(state.solarInletCheckMode) + 1) % modes.length];
-      document.getElementById('select-solar-check').value = state.solarInletCheckMode;
-      runSimulation();
-    }
-
     function toggleHotBooster() {
       state.hotBooster = !state.hotBooster;
       runSimulation();
@@ -458,12 +451,21 @@
       document.getElementById('vent-height-value').textContent = state.ventAboveTankM.toFixed(1);
       document.getElementById('vent-readout').textContent = statuses[metrics.ventStatus] + '. Cao độ miệng: ' + metrics.ventHeightM.toFixed(2) + ' m; cột nước: ' + metrics.ventWaterM.toFixed(2) + ' m; áp túi khí: ' + metrics.ventGasBar.toFixed(3) + ' bar; khí nạp thêm khi cân bằng: ' + metrics.ventAirAdmissionLitres.toFixed(3) + ' L; tràn: ' + metrics.ventOverflowLpm.toFixed(1) + ' L/phút.';
       if (!coldVentTransient) renderVentDynamicReadout(metrics);
-      const solarStatuses = { isolated: 'Van cấp đang cô lập', forward: 'Nước vào bình', reverse: 'DÒNG NGƯỢC về phía nguồn', blocked_reverse: 'Van chặn dòng ngược', closed: 'Van không mở / không đủ chênh áp' };
+      const solarStatuses = {
+        isolated: 'Van khóa cấp NLMT đang đóng',
+        main_isolated: 'Van tổng đang đóng, nhánh cấp NLMT đã cách ly khỏi bồn chính',
+        forward: 'Nước vào bình',
+        reverse: 'DÒNG NGƯỢC về bồn chính (chế độ thử lỗi)',
+        blocked_reverse: 'Van một chiều đã đóng để chặn dòng ngược',
+        closed: 'Van không mở / không đủ chênh áp'
+      };
+      document.getElementById('solar-inlet-check-title').textContent = solarStatuses[metrics.solarInletStatus];
       document.getElementById('solar-inlet-readout').textContent = solarStatuses[metrics.solarInletStatus] + '. Áp trước van: ' + metrics.solarFeedBar.toFixed(3) + ' bar; phía bình: ' + metrics.solarTankBar.toFixed(3) + ' bar; Q có dấu (+ vào / − ngược): ' + metrics.solarInletFlowLpm.toFixed(1) + ' L/phút (lưu lượng tức thời lý tưởng).';
       document.getElementById('solar-inlet-check-box').setAttribute('stroke', metrics.solarInletReverse ? '#dc2626' : '#0369a1');
       document.getElementById('solar-inlet-check-arrow').setAttribute('transform', state.solarInletCheckMode === 'reversed' ? 'rotate(180)' : 'rotate(0)');
-      setCheckFlap('solar-inlet-flap-line', metrics.solarInletCheckOpen, metrics.solarInletReverse ? -35 : 35);
-      setCheckFlap('cold-vent-flap-line', metrics.ventCheckOpen, metrics.ventAirIntake ? -35 : 35);
+      setCheckFlap('solar-inlet-flap-line', metrics.solarInletCheckOpen,
+        metrics.solarInletReverse || state.solarInletCheckMode === 'reversed' ? 35 : -35);
+      setCheckFlap('cold-vent-flap-line', metrics.ventCheckOpen, 35);
       setCheckFlap('hot-check-flap-line', metrics.hotOutCheckOpen, 35);
 
       // Optional Hot Water Booster visual
@@ -548,7 +550,9 @@
     function setCheckFlap(id, isOpen, angle) {
       const flap = document.getElementById(id);
       if (!flap) return;
-      flap.setAttribute('transform', `rotate(${isOpen ? angle : 0})`);
+      const hingeX = Number(flap.getAttribute('x1'));
+      const hingeY = Number(flap.getAttribute('y1'));
+      flap.setAttribute('transform', `rotate(${isOpen ? angle : 0} ${hingeX} ${hingeY})`);
       flap.setAttribute('stroke', isOpen ? '#059669' : '#dc2626');
       flap.setAttribute('data-state', isOpen ? 'open' : 'closed');
     }

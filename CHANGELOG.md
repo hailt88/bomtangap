@@ -1,5 +1,13 @@
 # Lịch sử thay đổi
 
+## v0.5.1 — 17/12/2026
+
+- Sửa chiều mở lá van cấp NLMT, ra nóng và ống hơi lạnh, xoay quanh bản lề phía trên và nghiêng theo chiều dòng.
+- Đóng van tổng sẽ dừng dòng qua nhánh cấp NLMT ở cả hai chiều. Lá van đúng chiều đóng khi áp bình cao hơn áp nguồn.
+- Chuyển thao tác chọn chế độ lỗi sang ô chọn riêng để tránh vô tình đổi chế độ khi bấm biểu tượng van.
+- Đồng bộ quy ước dùng Git commit/tag để khôi phục, chặn tự tạo backup ngoài Git và yêu cầu BOSS chủ động kiểm thử trình duyệt.
+- Kiểm thử Node và kiểm tra hình học lá van. Kiểm thử hiển thị trên trình duyệt đang chờ BOSS thực hiện.
+
 ## v0.5.0 — 17/12/2026
 
 - Bổ sung trạng thái lá van mở/đóng theo chiều dòng cho van một chiều cấp NLMT, ống hơi lạnh và đường nước nóng ra.

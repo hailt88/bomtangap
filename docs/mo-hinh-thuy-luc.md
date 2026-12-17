@@ -61,9 +61,9 @@ Tính `ΔP = P_nguồn_trước_van − P_bình_tại_đầu_vào` và lưu lư�
 
 Áp nguồn ở nhánh này lấy trước bơm, nên đổi áp bơm lạnh không tự làm tăng áp đầu cấp NLMT. Van cấp **không giảm áp nước đi vào bình và không chặn dòng ngược đi vào bình qua đầu ra nóng**; việc đó thuộc đường ra nóng. Xem nguyên lý [van chống dòng ngược Watts](https://www.watts.com/products/plumbing-flow-control-solutions/backflow-preventers/dual-checksdual-checks-with-atmospheric-vent/7c) và chức năng riêng của [van giảm áp Watts](https://www.watts.com/products/plumbing-flow-control-solutions/automatic-control-valves/commercial-markets/pressure-reduction-control/lfm115-58).
 
-Hai bồn được coi là nguồn cột áp không đổi. Q đầu cấp NLMT là lưu lượng tức thời lý tưởng giữa hai nguồn, không phải mô phỏng quá trình đầy/cạn. Chưa ghép tổn thất lọc/nguồn do nhu cầu NLMT vào mô hình lạnh. Khóa van tổng giả định đoạn phía sau đã mất áp; van cấp tốt chặn bình xả ngược vào đoạn đó, không có dòng qua chính van tổng đã khóa. Nước nóng dự trữ vẫn có thể cấp khi khóa đầu vào; không tự tắt nước nóng chỉ vì khóa nguồn vào.
+Hai bồn được coi là nguồn cột áp không đổi. Q đầu cấp NLMT là lưu lượng tức thời lý tưởng giữa hai nguồn. Chưa ghép tổn thất lọc/nguồn do nhu cầu NLMT vào mô hình lạnh. Khi khóa van tổng, mô hình ngắt dòng giữa hai bồn ở cả hai chiều. Lá van cấp đúng chiều đóng khi áp phía bình cao hơn áp nguồn. Nước nóng dự trữ vẫn có thể cấp khi đường nóng ra mở.
 
-Trên giao diện, lá van cấp NLMT mở khi `solarInletForward` hoặc `solarInletReverse` đang có dòng theo chế độ thử; lá van hơi lạnh mở khi `ventCheckOpen`; lá van nóng mở khi `hotOutCheckOpen`. `vHotOut` là van khóa độc lập trên đường nóng ra, dùng để minh họa thao tác cô lập bình mà không xóa cột áp dự trữ.
+Chọn chế độ thử lỗi trong ô **Van một chiều đầu cấp NLMT Ø27**. Biểu tượng trên sơ đồ hiển thị chiều lắp và trạng thái lá van. Dòng giữa hai bồn chỉ được vẽ khi cả van tổng và van khóa cấp NLMT đều mở.
 
 ## Kiểm tra với mặc định
 

@@ -14,6 +14,8 @@ Hồ sơ và mô phỏng hiện theo dõi 6 cụm sau:
 
 6. **Van một chiều cấp NLMT Ø27:** Sau giảm Ø34 → Ø27, chiều từ nguồn trước bơm vào bình. Chặn nước bình ngược về nguồn; không có chức năng giảm áp cấp hoặc chặn ngược qua đường nóng ra. Đường ống cấp vào và đường nóng ra vẽ các đoạn ngang/dọc vuông góc. Xem [mô hình và giả định](mo-hinh-thuy-luc.md).
 
+Trong mô phỏng v0.5.1, đóng van tổng dừng dòng nhánh cấp NLMT. Lá van đúng chiều đóng khi áp bình cao hơn áp nguồn. Đường nóng ra có van khóa Ø27 riêng, thao tác được trên sơ đồ và thanh nút nhanh. Lá van minh họa bản lề phía trên, đầu tự do nghiêng theo chiều dòng khi mở.
+
 ---
 
 ## 2. Danh mục thiết bị & phụ kiện cần thiết

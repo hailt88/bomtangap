@@ -3,7 +3,13 @@
 - `baseline-original`: bốn tệp nguyên bản trước sắp xếp.
 - `v0.1.0`: cấu trúc đầu tiên sau sắp xếp, giữ kết quả mô hình gốc.
 - Mỗi tính năng hoặc sửa lỗi dùng một commit có mô tả và kiểm tra phù hợp. Ghi thay đổi đáng chú ý trong CHANGELOG.md, tạo tag khi có bản ổn định.
-- Trước thay đổi lớn, tạo ZIP ngoài thư mục dự án, kèm SHA-256; lưu thêm bản sao ở thiết bị hoặc nơi lưu trữ khác nếu cần bảo vệ khi ổ đĩa hỏng.
+- Quản lý phiên bản và khôi phục bằng Git commit/tag. Cấm tự tạo backup ZIP hoặc thư mục sao lưu riêng. Chỉ tạo bản sao ngoài Git khi BOSS yêu cầu rõ ràng.
+
+Các bản sao được liệt kê bên dưới là hồ sơ lịch sử đã tạo trước quy định này.
+
+## Phiên bản v0.5.1
+
+Tag `v0.5.1` chứa bản sửa dòng cấp NLMT khi đóng van tổng, chiều mở lá van và quy ước vận hành đã đồng bộ. Đối chiếu thay đổi bằng `git diff v0.5.0 v0.5.1`. Xem phiên bản trước bằng `git show v0.5.0:<đường-dẫn-tệp>`, hoặc khôi phục một thay đổi đã commit bằng `git revert <commit>` sau khi kiểm tra working tree.
 
 ## Bản sao trước sắp xếp
 

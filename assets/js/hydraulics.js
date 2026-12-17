@@ -145,16 +145,14 @@ function evaluateSolarInlet(state, feedBar) {
   const connected = state.vMain && state.vHotIn;
   const check = state.solarInletCheckMode;
   const thresholdBar = check === 'stuck_open' ? 0 : state.solarCheckCrackingBar;
-  // vMain closed leaves a downstream low-pressure feed stub: retained tank may backflow
-  // into that stub, not through the closed main valve. No tank inventory is simulated.
-  const inletConnected = state.vHotIn;
+  // Both directions require a continuous path between the two reservoirs.
   const forward = connected && deltaBar > thresholdBar && (check === 'good' || check === 'stuck_open');
-  const reverse = inletConnected && deltaBar < -thresholdBar && (check === 'stuck_open' || check === 'reversed');
+  const reverse = connected && deltaBar < -thresholdBar && (check === 'stuck_open' || check === 'reversed');
   const coefficient = 0.62 * Math.PI * (state.solarInletInnerMm / 1000) ** 2 / 4 * Math.sqrt(2 * 100000 / 1000) * 60000;
   const flow = (forward ? 1 : reverse ? -1 : 0) * coefficient * Math.sqrt(Math.max(0, Math.abs(deltaBar) - thresholdBar));
   return { solarFeedBar: feedBar, solarTankBar: tankBar, solarInletDeltaBar: deltaBar,
     solarInletFlowLpm: flow, solarInletForward: forward, solarInletReverse: reverse,
-    solarInletCheckOpen: forward || reverse,
-    solarInletStatus: !inletConnected ? 'isolated' : forward ? 'forward' : reverse ? 'reverse'
-      : deltaBar < 0 && check === 'good' ? 'blocked_reverse' : 'closed' };
+    solarInletCheckOpen: check === 'stuck_open' || forward || reverse,
+    solarInletStatus: !state.vHotIn ? 'isolated' : forward ? 'forward' : reverse ? 'reverse'
+      : deltaBar < 0 && check === 'good' ? 'blocked_reverse' : !state.vMain ? 'main_isolated' : 'closed' };
 }

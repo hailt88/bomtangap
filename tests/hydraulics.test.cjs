@@ -76,6 +76,20 @@ test('solar inlet is before booster, not a reducer; isolation and stored hot res
   assert.equal(isolated.solarInletFlowLpm,0); assert.ok(isolated.hotFlowLpm>0);
   assert.equal(run({solarTankHeadM:0}).hotFlowLpm,0);
 });
+test('closing the main shutoff stops solar inlet flow and seats a healthy check flap', () => {
+  const normal = run({});
+  assert.ok(normal.solarInletFlowLpm > 0);
+  assert.equal(normal.solarInletCheckOpen, true);
+  for (const solarInletCheckMode of ['good', 'stuck_open', 'reversed', 'blocked']) {
+    const isolated = run({ vMain: false, solarInletCheckMode });
+    assert.equal(isolated.solarInletFlowLpm, 0, solarInletCheckMode);
+    assert.equal(isolated.solarInletForward, false);
+    assert.equal(isolated.solarInletReverse, false);
+    assert.equal(isolated.hotFlowLpm, normal.hotFlowLpm);
+    assert.equal(isolated.solarInletCheckOpen, solarInletCheckMode === 'stuck_open');
+    assert.equal(isolated.solarInletStatus, solarInletCheckMode === 'good' ? 'blocked_reverse' : 'main_isolated');
+  }
+});
 test('finite nonnegative cold metrics over pump/bypass/vent/fixtures matrix', () => {
   for(const pumpPower of [true,false]) for(const coldVentMode of ['open','closed','check_air'])
     for(const tankHeightM of [1.5,3.5,12]) for(const yFilterClean of [true,false]) {
