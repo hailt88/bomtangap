@@ -1,0 +1,73 @@
+body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Blueprint Grid Pattern */
+    .blueprint-grid {
+      background-color: #f4f8fb;
+      background-image:
+        linear-gradient(to right, rgba(30, 64, 175, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 64, 175, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(30, 64, 175, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 64, 175, 0.16) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    }
+
+    /* Animated water flow dashes */
+    @keyframes flowDash {
+      from {
+        stroke-dashoffset: 36;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    .flow-stream {
+      stroke-dasharray: 10 8;
+      animation: flowDash var(--flow-duration, 1s) linear infinite;
+      transition: stroke-width 0.3s ease, opacity 0.3s ease;
+    }
+    .flow-stopped {
+      animation: none;
+      opacity: 0 !important;
+    }
+
+    /* Spinning pump impeller */
+    @keyframes spinImpeller {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+    .pump-spinning {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: spinImpeller var(--spin-speed, 0.7s) linear infinite;
+    }
+
+    /* Interactive SVG nodes */
+    .svg-interactive {
+      cursor: pointer;
+      transition: filter 0.18s ease, transform 0.18s ease;
+    }
+    .svg-interactive:hover {
+      filter: drop-shadow(0px 0px 6px rgba(37, 99, 235, 0.55));
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }

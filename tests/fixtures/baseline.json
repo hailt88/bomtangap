@@ -1,0 +1,397 @@
+[
+  {
+    "patch": {},
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 2.09,
+      "wcColdBar": 2.04,
+      "coldFlowLpm": 23.5,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 3.9,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": true,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "pumpPower": false
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 0.33,
+      "wcColdBar": 0.31,
+      "coldFlowLpm": 11.5,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 3.9,
+      "bypassCheckOpen": true,
+      "bypassBackflowLoop": false,
+      "pumpRunning": false,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "pumpPower": false,
+      "vPumpIn": false,
+      "vPumpOut": false
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 0.33,
+      "wcColdBar": 0.31,
+      "coldFlowLpm": 11.5,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 3.9,
+      "bypassCheckOpen": true,
+      "bypassBackflowLoop": false,
+      "pumpRunning": false,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "bypassCheckFault": true
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 1.15,
+      "wcColdBar": 1.12,
+      "coldFlowLpm": 17.4,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 3.9,
+      "bypassCheckOpen": true,
+      "bypassBackflowLoop": true,
+      "pumpRunning": true,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "bypassCheckFault": true,
+      "vBypassIso": false
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 2.09,
+      "wcColdBar": 2.04,
+      "coldFlowLpm": 23.5,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 3.9,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": true,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "vMain": false
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0,
+      "pAfterPumpNode": 0,
+      "wcColdBar": 0,
+      "coldFlowLpm": 0,
+      "hotOutBar": 0,
+      "hotFlowLpm": 0,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": false,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "vHotIn": false
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 2.09,
+      "wcColdBar": 2.04,
+      "coldFlowLpm": 23.5,
+      "hotOutBar": 0,
+      "hotFlowLpm": 0,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": true,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "yFilterClean": false
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.16,
+      "pAfterPumpNode": 1.91,
+      "wcColdBar": 1.89,
+      "coldFlowLpm": 10.8,
+      "hotOutBar": 0.15,
+      "hotFlowLpm": 3,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": true,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "ventMode": "closed",
+      "pumpPower": false
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 0.33,
+      "wcColdBar": 0.32,
+      "coldFlowLpm": 4.4,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 3.9,
+      "bypassCheckOpen": true,
+      "bypassBackflowLoop": false,
+      "pumpRunning": false,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "ventMode": "open"
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 1.09,
+      "wcColdBar": 1.06,
+      "coldFlowLpm": 17,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 3.9,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": true,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": true,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "pumpPower": false,
+      "vBypassIso": false
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 0,
+      "wcColdBar": 0,
+      "coldFlowLpm": 0,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 3.9,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": false,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "pumpPower": false,
+      "bypassValveType": "spring"
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 0,
+      "wcColdBar": 0,
+      "coldFlowLpm": 0,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 3.9,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": false,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "hotBooster": true
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 2.09,
+      "wcColdBar": 2.04,
+      "coldFlowLpm": 23.5,
+      "hotOutBar": 2.15,
+      "hotFlowLpm": 10.4,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": true,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "pipeDiameterMm": 27
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 2.09,
+      "wcColdBar": 1.98,
+      "coldFlowLpm": 23.5,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 3.9,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": true,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "pipeDiameterMm": 42
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 2.09,
+      "wcColdBar": 2.07,
+      "coldFlowLpm": 23.5,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 3.9,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": true,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "fixtures": {
+        "shower": false,
+        "lavabo": false,
+        "washer": false,
+        "toilet": false
+      }
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 2.34,
+      "wcColdBar": 2.34,
+      "coldFlowLpm": 0,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 0,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": false,
+      "pumpStandbyPressurized": true,
+      "ventOverflowing": false,
+      "activeFixtureCount": 0,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "fixtures": {
+        "shower": true,
+        "lavabo": true,
+        "washer": true,
+        "toilet": true
+      }
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 1.83,
+      "wcColdBar": 1.76,
+      "coldFlowLpm": 35,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 3.9,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": true,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 4,
+      "maxLpm": 35
+    }
+  },
+  {
+    "patch": {
+      "pumpWatts": 450,
+      "pumpTargetBar": 3.2,
+      "pumpMaxFlowM3h": 4.2,
+      "pumpTech": "inverter"
+    },
+    "expected": {
+      "staticBar": 0.34,
+      "pAfterFilter": 0.34,
+      "pAfterPumpNode": 3.5,
+      "wcColdBar": 3.44,
+      "coldFlowLpm": 30.4,
+      "hotOutBar": 0.31,
+      "hotFlowLpm": 3.9,
+      "bypassCheckOpen": false,
+      "bypassBackflowLoop": false,
+      "pumpRunning": true,
+      "pumpStandbyPressurized": false,
+      "ventOverflowing": false,
+      "activeFixtureCount": 2,
+      "maxLpm": 70
+    }
+  }
+]
