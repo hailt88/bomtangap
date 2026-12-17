@@ -258,22 +258,31 @@
             <!-- ========================================================================= -->
             <g id="pipe-hot-supply">
               <!-- Taps off at (578, 270), goes down to (578, 432), then slopes down-right to (740, 462) -->
-              <path d="M 578 270 L 578 432 L 740 462" fill="none" stroke="#1e3a5f" stroke-width="11.5" stroke-linejoin="round" />
-              <path d="M 578 270 L 578 432 L 740 462" fill="none" stroke="#e2edf8" stroke-width="7" stroke-linejoin="round" />
-              <path id="stream-hot-in" d="M 578 270 L 578 432 L 740 462" fill="none" stroke="#0284c7" stroke-width="4.5" class="flow-stream" />
+              <path d="M 578 270 V 445 H 646" fill="none" stroke="#1e3a5f" stroke-width="11.5" stroke-linejoin="round" />
+              <path d="M 578 270 V 445 H 646" fill="none" stroke="#e2edf8" stroke-width="7" stroke-linejoin="round" />
+              <path d="M 658 445 H 740" fill="none" stroke="#1e3a5f" stroke-width="9" />
+              <path d="M 658 445 H 740" fill="none" stroke="#e2edf8" stroke-width="5" />
+              <path d="M 646 439 L 658 442 L 658 448 L 646 451 Z" fill="#cbd5e1" stroke="#0f294a" stroke-width="1.5" />
+              <path id="stream-hot-in" d="M 578 270 V 445 H 740" fill="none" stroke="#0284c7" stroke-width="4.5" class="flow-stream" />
 
               <!-- Direction arrow above hot supply pipe -->
-              <line x1="600" y1="422" x2="640" y2="430" stroke="#0f294a" stroke-width="2" marker-end="url(#arrow-navy)" />
+              <line x1="645" y1="433" x2="675" y2="433" stroke="#0f294a" stroke-width="2" marker-end="url(#arrow-navy)" />
 
               <!-- VAN NƯỚC NÓNG (Clickable) -->
-              <g id="valve-hot-node" class="svg-interactive" onclick="toggleValve('vHotIn')" transform="translate(668, 449) rotate(10.5)">
+              <g id="valve-hot-node" class="svg-interactive" onclick="toggleValve('vHotIn')" transform="translate(620, 445)">
                 <polygon points="-14,-10 14,10 14,-10 -14,10" fill="#10b981" stroke="#0f294a" stroke-width="2.2" id="vHotIn-poly" />
                 <line x1="0" y1="0" x2="0" y2="-17" stroke="#0f294a" stroke-width="2.5" />
                 <line x1="-9" y1="-17" x2="9" y2="-17" stroke="#0f294a" stroke-width="3" />
               </g>
-              <text x="678" y="414" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">VAN NƯỚC NÓNG</text>
-              <rect x="654" y="419" width="48" height="14" rx="3.5" fill="#10b981" id="vHotIn-badge" />
-              <text x="678" y="429" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff" id="vHotIn-text">MỞ</text>
+              <text x="620" y="409" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">VAN CẤP NLMT</text>
+              <rect x="596" y="414" width="48" height="14" rx="3.5" fill="#10b981" id="vHotIn-badge" />
+              <text x="620" y="424" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff" id="vHotIn-text">MỞ</text>
+              <g id="solar-inlet-check-node" class="svg-interactive" onclick="cycleSolarCheckMode()" transform="translate(695,445)">
+                <rect id="solar-inlet-check-box" x="-19" y="-11" width="38" height="22" rx="3" fill="white" stroke="#0369a1" stroke-width="2" />
+                <path id="solar-inlet-check-arrow" d="M -10 0 H 10 M 4 -5 L 10 0 L 4 5" fill="none" stroke="#0284c7" stroke-width="2" />
+              </g>
+              <text x="662" y="475" text-anchor="middle" font-size="10" font-weight="800" fill="#0369a1">1 CHIỀU VÀO Ø27</text>
+              <text x="649" y="460" text-anchor="middle" font-size="9" font-weight="700" fill="#0369a1">34 → 27</text>
             </g>
 
             <!-- ========================================================================= -->
@@ -303,6 +312,9 @@
               <text x="225" y="145" text-anchor="end" font-size="11" font-weight="800" fill="#0f172a">THÔNG KHÍ NHÁNH LẠNH Ø34</text>
               <g id="cold-vent-air-intake" class="hidden">
                 <path d="M 450 36 L 345 36 M 240 80 L 240 135" fill="none" stroke="#059669" stroke-width="3" stroke-dasharray="4 3" marker-end="url(#arrow-air)" />
+              </g>
+              <g id="cold-vent-overflow" class="hidden">
+                <path d="M 450 36 Q 470 15 488 45 M 450 36 Q 475 35 485 62" fill="none" stroke="#ef4444" stroke-width="3" />
               </g>
             </g>
             <g id="pipe-main-riser">
@@ -495,23 +507,23 @@
             <!-- ========================================================================= -->
             <g id="hot-water-system">
               <!-- Pipe from Nước Nóng (740, 505) going left-up-left into WC (280, 455) -->
-              <path d="M 740 505 L 455 462 L 280 462" fill="none" stroke="#1e3a5f" stroke-width="11.5" stroke-linejoin="round" />
-              <path d="M 740 505 L 455 462 L 280 462" fill="none" stroke="#fff7ed" stroke-width="7" stroke-linejoin="round" />
-              <path id="stream-hot-out" d="M 740 505 L 455 462 L 280 462" fill="none" stroke="#ea580c" stroke-width="4.5" class="flow-stream" />
+              <path d="M 740 505 H 380 V 462 H 280" fill="none" stroke="#1e3a5f" stroke-width="11.5" stroke-linejoin="round" />
+              <path d="M 740 505 H 380 V 462 H 280" fill="none" stroke="#fff7ed" stroke-width="7" stroke-linejoin="round" />
+              <path id="stream-hot-out" d="M 740 505 H 380 V 462 H 280" fill="none" stroke="#ea580c" stroke-width="4.5" class="flow-stream" />
 
               <!-- Direction arrow under hot output pipe (pointing LEFT toward WC) -->
-              <line x1="560" y1="492" x2="505" y2="484" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-hot)" />
-              <text x="470" y="550" text-anchor="middle" font-size="12" font-weight="800" fill="#9a3412">NƯỚC NÓNG XUỐNG Ø27</text>
+              <line x1="560" y1="520" x2="505" y2="520" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-hot)" />
+              <text x="500" y="565" text-anchor="middle" font-size="12" font-weight="800" fill="#9a3412">NƯỚC NÓNG XUỐNG Ø27</text>
 
               <!-- VAN 1 CHIỀU NƯỚC NÓNG -->
-              <g id="hot-check-valve" transform="translate(650, 491) rotate(8.6)">
+              <g id="hot-check-valve" transform="translate(650, 505)">
                 <rect x="-16" y="-9" width="32" height="18" rx="3" fill="#ffffff" stroke="#9a3412" stroke-width="2" />
                 <path d="M 6 0 L -8 0 M -3 -4 L -9 0 L -3 4" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" />
               </g>
-              <text x="646" y="520" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9a3412">VAN 1 CHIỀU NÓNG</text>
+              <text x="650" y="536" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9a3412">VAN 1 CHIỀU NÓNG</text>
 
               <!-- OPTIONAL HOT WATER BOOSTER PUMP -->
-              <g id="hot-pump-svg-group" class="svg-interactive hidden" onclick="toggleHotBooster()" transform="translate(555, 477) rotate(8.6)">
+              <g id="hot-pump-svg-group" class="svg-interactive hidden" onclick="toggleHotBooster()" transform="translate(555, 505)">
                 <circle cx="0" cy="0" r="17" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5" />
                 <polygon points="-10,0 5,-8 5,8" fill="#ea580c" />
                 <text x="0" y="-22" text-anchor="middle" font-size="10" font-weight="800" fill="#ea580c">BƠM NÓNG</text>
@@ -521,7 +533,7 @@
               <rect x="740" y="420" width="260" height="105" rx="6" fill="#ffffff" stroke="#1e3a5f" stroke-width="3.5" />
               <rect x="743" y="450" width="254" height="72" rx="4" fill="url(#hotWaterGrad)" />
               <text x="870" y="472" text-anchor="middle" font-size="20" font-weight="800" fill="#0f172a">BÌNH NƯỚC NÓNG NLMT</text>
-              <text x="870" y="493" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c2d12" id="svg-solar-sub">Bồn bảo ôn hở (Cấp nước trước bơm)</text>
+              <text x="870" y="493" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c2d12" id="svg-solar-sub">Bình hở · cấp trước bơm</text>
               <text x="870" y="511" text-anchor="middle" font-size="11" font-weight="700" fill="#9a3412" class="font-mono-tech" id="svg-hot-out-bar">Áp đầu ra: 0.32 bar</text>
               <path d="M 1000 440 L 1040 440 L 1040 226" fill="none" stroke="#1e3a5f" stroke-width="9" />
               <g id="solar-vent-open">
@@ -773,6 +785,37 @@
           </div>
         </div>
 
+        <div id="hydraulic-controls" class="bg-slate-950/60 border border-slate-700 rounded-xl p-3 space-y-3 text-xs">
+          <p class="font-bold text-sky-300">Ống hơi lạnh — giả định có thể chỉnh</p>
+          <label class="block">Miệng cao hơn mực nước bồn (m): <span id="vent-height-value"></span>
+            <input id="input-vent-height" type="range" min="0.1" max="5" step="0.1" value="0.5" oninput="updateHydraulicControls()" class="w-full" />
+          </label>
+          <label class="block">Chênh áp mở van hút khí (bar):
+            <input id="input-vent-cracking" type="number" min="0" max="0.2" step="0.001" value="0.005" onchange="updateHydraulicControls()" class="bg-slate-800 w-24 p-1 rounded" />
+          </label>
+          <p id="vent-readout" class="text-slate-300 leading-relaxed" aria-live="polite"></p>
+          <details>
+            <summary class="cursor-pointer text-sky-300">So sánh bơm / bypass và 3 chế độ miệng hơi</summary>
+            <p class="my-2 text-slate-400">Giữ thông số, van tổng và vòi hiện tại; mở van hút/xả/bypass, van bypass tốt.</p>
+            <table class="w-full text-[11px] text-left">
+              <thead><tr><th>Chế độ</th><th>Áp vòi<br>bar</th><th>Q lạnh<br>L/phút</th><th>Q tràn<br>L/phút</th></tr></thead>
+              <tbody id="vent-comparison-body"></tbody>
+            </table>
+          </details>
+          <p class="font-bold text-sky-300">Van một chiều đầu cấp NLMT Ø27</p>
+          <select id="select-solar-check" onchange="updateHydraulicControls()" class="w-full bg-slate-800 p-2 rounded">
+            <option value="good">Đúng chiều — chặn ngược về nguồn</option>
+            <option value="stuck_open">Thử van kẹt hở / tháo van</option>
+            <option value="reversed">Thử lắp ngược</option>
+            <option value="blocked">Thử van kẹt kín</option>
+          </select>
+          <label class="block">Cột áp bình tại đầu vào (m, giả định):
+            <input id="input-solar-head" type="number" min="0" max="15" step="0.1" value="3.2" onchange="updateHydraulicControls()" class="bg-slate-800 w-24 p-1 rounded" />
+          </label>
+          <p id="solar-inlet-readout" class="text-slate-300 leading-relaxed" aria-live="polite"></p>
+          <p class="text-amber-300">Van đầu vào chặn bình → nguồn; không giảm áp nguồn → bình. Van đầu ra nóng vẫn riêng.</p>
+        </div>
+
         <!-- Active WC Fixtures (Simulating Demand) -->
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1.5">Thiết bị đang mở sử dụng tại các phòng / WC:</label>
@@ -830,6 +873,7 @@
     </div>
   </main>
 
+  <script src="assets/js/hydraulics.js"></script>
   <script src="assets/js/model.js"></script>
   <script src="assets/js/ui.js"></script>
 </body>

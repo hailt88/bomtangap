@@ -1,6 +1,6 @@
 # Mô phỏng hệ thống bơm tăng áp
 
-Mô phỏng tương tác hệ thống cấp nước, bơm và bypass bằng HTML/JavaScript thuần. Phiên bản: v0.2.1.
+Mô phỏng tương tác hệ thống cấp nước, bơm và bypass bằng HTML/JavaScript thuần. Phiên bản: v0.3.0.
 
 Mở `bom-tang-ap-mo-phong.html` bằng trình duyệt. Cần mạng để tải Tailwind CDN và Google Fonts. Không cần cài dependency để mở trang.
 
@@ -8,6 +8,7 @@ Mở `bom-tang-ap-mo-phong.html` bằng trình duyệt. Cần mạng để tải
 
 - [Hệ thống và vật tư](docs/he-thong.md)
 - [Lắp van nước nóng và sơ đồ](docs/lap-van-nuoc-nong.md)
+- [Mô hình thủy lực mới và giả định](docs/mo-hinh-thuy-luc.md)
 - [Mô hình, kiến trúc và cách phát triển](docs/mo-phong.md)
 - [Các điểm cần xác nhận](docs/can-xac-nhan.md)
 - [Phiên bản, sao lưu và khôi phục](docs/quan-ly-phien-ban.md)
@@ -17,6 +18,7 @@ Mở `bom-tang-ap-mo-phong.html` bằng trình duyệt. Cần mạng để tải
 
 - `bom-tang-ap-mo-phong.html`: trang chính và SVG tương tác.
 - `assets/css/app.css`: CSS riêng.
+- `assets/js/hydraulics.js`: cân bằng cột nước/túi khí, lưu lượng tràn, van cấp NLMT.
 - `assets/js/model.js`: trạng thái và phép tính không phụ thuộc DOM.
 - `assets/js/ui.js`: điều khiển, hiển thị, cảnh báo và bảng vật tư.
 - `assets/diagrams/`: bản vẽ SVG và ảnh PNG đi kèm.
@@ -30,3 +32,5 @@ BOSS đã xác nhận Awashi ASm-150; NLMT trước bơm, ống hơi hở; chín
 Giữ ống thông khí nhánh lạnh Ø34 cao hơn đỉnh bồn chính; đầu trên co ngang Ø34, giảm Ø34 → Ø27 ngay trước van một chiều Ø27 nằm ngang. Chiều van cho khí ngoài đi vào ống, chặn nước thoát ra. Đường thoát hơi riêng của bình NLMT vẫn để hở. Chưa chốt số đo khoảng cao thực tế.
 
 Repo: https://github.com/hailt88/bomtangap
+
+Từ v0.3.0 có bảng so sánh 6 trường hợp bơm/bypass với van hơi tốt, khóa kín và miệng hở; chỉnh cao độ miệng/ngưỡng mở; thêm van một chiều cấp NLMT Ø27 và tình huống hỏng/lắp ngược. Tuyến NLMT vào/ra vẽ vuông góc. Van đầu vào chặn bình → nguồn, không giảm áp cấp hoặc chặn ngược qua đường nóng ra.

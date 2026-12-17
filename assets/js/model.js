@@ -16,6 +16,11 @@
 
       // Special configurations
       ventMode: 'open', // Separate NLMT vent, unchanged
+      ventAboveTankM: 0.5, // illustrative mouth height above initial tank free surface
+      ventCrackingBar: 0.005, // hypothetical Ø27 intake opening differential
+      ventInnerDiameterMm: 26, ventMouthInnerMm: 20, // assumed bore, not nominal OD
+      solarTankHeadM: 3.2, solarCheckCrackingBar: 0.01, solarInletInnerMm: 20,
+      solarInletCheckMode: 'good', // good | stuck_open | reversed | blocked
       coldVentMode: 'check_air', // 'check_air' | 'closed' | 'open'
       bypassValveType: 'swing', // 'swing' (0.10 bar) | 'spring' (0.45 bar)
       hotBooster: false,
@@ -40,7 +45,7 @@
     };
 
 
-// Pure calculation: no DOM access. Coefficients preserve the original illustrative model.
+// Pure calculation, no DOM. Legacy cold demand model plus independent equilibrium solvers.
 function calculateMetrics(state) {
   const maxLpm = Math.round(state.pumpMaxFlowM3h * 1000 / 60);
       const staticBar = +(state.tankHeightM * 0.0981).toFixed(2);
@@ -72,8 +77,8 @@ function calculateMetrics(state) {
       const bypassBackflowLoop = pumpPathOpen && state.pumpPower && state.bypassCheckFault && state.vBypassIso;
 
       // Notice: if bypassBackflowLoop is true, pump runs continuously even if 0 fixtures are open in WC!
-      const pumpRunning = pumpPathOpen && state.pumpPower && (activeFixtureCount > 0 || bypassBackflowLoop);
-      const pumpStandbyPressurized = pumpPathOpen && state.pumpPower && activeFixtureCount === 0 && !bypassBackflowLoop;
+      let pumpRunning = pumpPathOpen && state.pumpPower && (activeFixtureCount > 0 || bypassBackflowLoop);
+      let pumpStandbyPressurized = pumpPathOpen && state.pumpPower && activeFixtureCount === 0 && !bypassBackflowLoop;
 
       let pAfterPumpNode = 0;
       let bypassCheckOpen = false;
@@ -130,29 +135,34 @@ function calculateMetrics(state) {
         }
       }
 
-      const wcColdBar = activeFixtureCount > 0
+      let wcColdBar = activeFixtureCount > 0
         ? Math.max(0, +(pAfterPumpNode - (coldFlowLpm / 40) * pipeLossFactor).toFixed(2))
         : pAfterPumpNode;
 
+      const vent = solveColdVent(state, { pAfterPumpNode: Math.max(0, pAfterPumpNode), coldFlowLpm,
+        pumpRunning, pumpStandbyPressurized, maxLpm });
+      pAfterPumpNode = vent.pAfterPumpNode;
+      coldFlowLpm = vent.coldFlowLpm;
+      wcColdBar = vent.wcColdBar;
+      ventOverflowing = vent.ventOverflowing;
+      if (pumpStandbyPressurized && ventOverflowing) { pumpRunning = true; pumpStandbyPressurized = false; }
+      const solar = evaluateSolarInlet(state, pAfterFilter);
+
       // 4. Calculate Solar Hot Water Branch
-      let hotOutBar = 0;
+      let hotOutBar = +solar.solarTankBar.toFixed(2);
       let hotFlowLpm = 0;
       const hotFixturesActive = state.fixtures.shower || state.fixtures.lavabo;
 
-      if (state.vMain && state.vHotIn) {
-        hotOutBar = +(Math.max(0.1, staticBar - 0.03) * yFactor).toFixed(2);
-        if (state.hotBooster) {
-          hotOutBar = +(hotOutBar + state.pumpTargetBar * 0.92).toFixed(2);
-        }
-        if (hotFixturesActive) {
+      // Open solar reservoir can still supply stored hot water when its inlet is isolated.
+      if (state.hotBooster) hotOutBar = +(hotOutBar + state.pumpTargetBar * 0.92).toFixed(2);
+      if (hotFixturesActive) {
           const hotDemandBase = (state.fixtures.shower ? 6 : 0) + (state.fixtures.lavabo ? 3.5 : 0);
-          const hotMult = Math.sqrt(Math.max(0.1, hotOutBar / 1.8));
+          const hotMult = Math.sqrt(Math.max(0, hotOutBar / 1.8));
           hotFlowLpm = +(hotDemandBase * hotMult).toFixed(1);
-        }
       }
 
 
-  return { staticBar, pAfterFilter, pAfterPumpNode, wcColdBar, coldFlowLpm, hotOutBar, hotFlowLpm, bypassCheckOpen, bypassBackflowLoop, pumpRunning, pumpStandbyPressurized, ventOverflowing, activeFixtureCount, maxLpm };
+  return { staticBar, pAfterFilter, pAfterPumpNode, wcColdBar, coldFlowLpm, hotOutBar, hotFlowLpm, bypassCheckOpen, bypassBackflowLoop, pumpRunning, pumpStandbyPressurized, ventOverflowing, activeFixtureCount, maxLpm, ...vent, ...solar };
 }
 
 // Confirmed site topology. Pump performance remains illustrative.
@@ -167,7 +177,7 @@ function applyScenarioState(state, scenario) {
   if (!Object.hasOwn(scenarios, scenario)) throw new Error('Unknown scenario: ' + scenario);
   Object.assign(state, { scenario, vSupply: true, vMain: true, yFilterClean: true, vHotIn: true,
     vPumpIn: true, vPumpOut: true, vBypassIso: true, bypassCheckFault: false,
-    pumpPower: true, ventMode: siteConfig.ventMode, coldVentMode: siteConfig.coldVentMode }, scenarios[scenario]);
+    pumpPower: true, ventMode: siteConfig.ventMode, coldVentMode: siteConfig.coldVentMode, solarInletCheckMode: 'good' }, scenarios[scenario]);
 }
 function setCustomPump(state, pressure, flow) {
   if (pressure === state.pumpTargetBar && flow === state.pumpMaxFlowM3h) return;
@@ -183,10 +193,11 @@ function getBomRows(state) {
     { item: '2. Nhánh bypass', spec: 'Van 1 chiều ' + (state.bypassValveType === 'swing' ? 'lá lật' : 'lò xo') + ' Ø34 + 02 rắc-co Ø34 + van khóa Ø34' },
     { item: '3. Nhánh bơm', spec: '02 van khóa Ø34 + 02 rắc-co Ø34; đầu nối vào bơm theo kích thước thực tế' },
     { item: '4. Trục cấp lạnh', spec: 'Trục mô phỏng Ø' + size + '; nhánh bơm/bypass Ø34' + (size === 34 ? '' : '; cần chuyển cỡ Ø34 ↔ Ø' + size) },
-    { item: '5. Nhánh NLMT', spec: 'Lấy nước trước bơm; giảm Ø34 → Ø27 ở đầu cấp vào; đường nóng xuống Ø27; van nóng và phụ kiện Ø27. ' + vent }
+    { item: '5. Nhánh NLMT', spec: 'Lấy nước trước bơm; giảm Ø34 → Ø27 ở đầu cấp vào; đường nóng xuống Ø27; van một chiều đầu vào Ø27 (chiều vào bình), van một chiều đầu ra và phụ kiện Ø27. ' + vent }
   ];
   const coldVent = { check_air: 'Van 1 chiều Ø27 nằm ngang; chiều khí từ ngoài vào ống, chặn nước ra', closed: 'Miệng thông khí lạnh đóng (tình huống thử)', open: 'Miệng thông khí lạnh hở, tháo van (tình huống thử)' }[state.coldVentMode];
   rows.push({ item: '6. Thông khí nhánh lạnh', spec: 'Giữ ống đứng Ø34 và co ngang Ø34; giảm Ø34 → Ø27 ngay trước van Ø27; đầu trên cao hơn đỉnh bồn chính. ' + coldVent });
-  if (state.hotBooster) rows.push({ item: '7. Bơm nóng tùy chọn', spec: 'Phương án mô phỏng; thông số và khả năng dùng với bình cần xác minh riêng' });
+  rows.push({ item: '7. Van một chiều cấp NLMT', spec: 'Ø27 sau giảm 34 → 27, chiều nguồn → bình; chế độ ' + state.solarInletCheckMode + '. Chặn bình chảy ngược về nguồn; không giảm áp cấp vào hoặc chặn ngược qua đường nóng ra.' });
+  if (state.hotBooster) rows.push({ item: '8. Bơm nóng tùy chọn', spec: 'Phương án mô phỏng; thông số và khả năng dùng với bình cần xác minh riêng' });
   return rows;
 }

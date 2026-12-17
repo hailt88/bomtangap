@@ -4,7 +4,7 @@ Trang mở trực tiếp bằng trình duyệt; CSS giao diện tiện ích và 
 
 ## Luồng mã
 
-1. `assets/js/model.js` khai báo trạng thái và hàm `calculateMetrics(state)` trả về áp suất, lưu lượng và trạng thái nhánh.
+1. `assets/js/hydraulics.js` tính cân bằng cột nước/túi khí, lưu lượng tràn và chiều van cấp NLMT; xem [công thức và giả định](mo-hinh-thuy-luc.md). `assets/js/model.js` khai báo trạng thái và hàm `calculateMetrics(state)` trả về áp suất, lưu lượng và trạng thái nhánh.
 2. `assets/js/ui.js` xử lý nút, thanh trượt và gọi mô hình; sau đó cập nhật SVG, cảnh báo, vật tư.
 3. `assets/css/app.css` chứa CSS riêng. SVG tương tác giữ trong HTML để các ID và sự kiện hoạt động như trước.
 
@@ -22,7 +22,7 @@ Hai script là script thường, nạp theo thứ tự model rồi ui. Cách nà
 
 Đặt quy tắc tính toán trong model, cập nhật điều khiển và cách hiển thị trong ui, ghi giả định mới tại đây. Nếu thêm thiết bị, ưu tiên một danh mục dữ liệu dùng chung cho preset và vật tư khi thông số đã được xác nhận.
 
-Chạy `node --test` với Node.js 22+. Có 21 ca: 16 ca hồi quy bản gốc và 5 ca cho cấu hình/ống hơi, kịch bản, tùy chỉnh và vật tư. Hai kết quả ống hơi cũ áp dụng sai nhánh được thay bằng kiểm tra tính độc lập nhánh lạnh với ống hơi NLMT. Fixture gốc không bị ghi đè.
+Chạy `node --test` với Node.js 22+. Hiện có 30 ca: 16 ca bảo toàn hành vi nhánh lạnh cũ ở cấu hình không tràn, 5 ca cấu hình/hành vi/vật tư, 9 ca thủy lực mới. Phần nóng chuyển sang nguồn cột áp dự trữ độc lập; không dùng snapshot nóng cũ để buộc ngắt nước nóng khi khóa đầu vào.
 
 Kiểm tra trình duyệt sau thay đổi giao diện: tải trang, chuyển đủ 5 kịch bản, đổi preset/thanh trượt, nhấp van, bật/tắt vòi và sao chép vật tư. Kiểm thử tính toán không thay thế bước này.
 
@@ -34,10 +34,14 @@ Kiểm tra trình duyệt tùy chọn: cài playwright vào thư mục công c�
 
 Trên màn hình nhỏ, SVG giữ chiều rộng tối thiểu 820 px và cuộn ngang để đọc nhãn.
 
-## Bố trí được duyệt v0.2.1
+## Bố trí được duyệt v0.2.1 (lịch sử)
 
 Giữ ống thông khí nhánh lạnh Ø34 cao hơn đỉnh bồn chính; đầu trên co ngang Ø34, giảm Ø34 → Ø27 ngay trước van một chiều Ø27 nằm ngang. Chiều van cho khí ngoài đi vào ống, chặn nước thoát ra. Đường thoát hơi riêng của bình NLMT vẫn để hở. Chưa chốt số đo khoảng cao thực tế.
 
-Trạng thái coldVentMode thuộc cụm lạnh, mặc định check_air; ventMode vẫn thuộc NLMT, mặc định open. Nút và ô chọn chỉ đổi coldVentMode. Chọn kịch bản đưa van lạnh về cấu hình đã duyệt. Mũi tên khí hiển thị khi bypass cấp tự chảy. Chế độ lạnh đóng/hở chỉ thử hình và vật tư; chưa tính cột nước, áp mở van, lượng khí hoặc trào miệng. Không khôi phục các hệ số giảm áp cũ khi chưa có mô hình/đo đạc phù hợp.
+Trạng thái coldVentMode thuộc cụm lạnh, mặc định check_air; ventMode vẫn thuộc NLMT, mặc định open. Nút và ô chọn chỉ đổi coldVentMode. Chọn kịch bản đưa van lạnh về cấu hình đã duyệt. Ở v0.2.1, mũi tên khí chỉ theo kịch bản và chưa tính thủy lực. Từ v0.3.0 đã thay bằng mô hình cân bằng cột nước/túi khí và điều kiện chênh áp; xem tài liệu mới liên kết ở trên.
 
 Kiểm tra trình duyệt xác minh cụm van lạnh cao hơn đỉnh bồn trên SVG, cỡ 34/27 và điều khiển lạnh không thay đổi đường hơi NLMT.
+
+## v0.3.0
+
+Ống hơi lạnh đã tham gia phép tính: khí nén/giãn theo Boyle, ngưỡng mở hút khí, cột nước cân bằng và tràn miệng hở có ghép tải bơm. Hai trường hợp van tốt/khóa kín không bị ép phải khác áp vòi ở cân bằng. Van cấp NLMT tính riêng từ áp nguồn trước bơm và cột áp bình, có bốn trạng thái. Các thông số chưa đo và giới hạn mô hình ghi tại [mô hình thủy lực](mo-hinh-thuy-luc.md).

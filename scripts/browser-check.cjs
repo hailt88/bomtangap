@@ -43,7 +43,10 @@ const assert = require('node:assert/strict');
           return pairs;
         });
         report.push({ width, scenario, collisions });
-        if (width === 1440) await page.locator('#plumbing-svg').screenshot({ path: path.join(output, scenario + '.png') });
+        if (width === 1440) {
+          await page.locator('#plumbing-svg').screenshot({ path: path.join(output, scenario + '.png') });
+          if (scenario === 'normal') await page.locator('#hydraulic-controls').screenshot({ path: path.join(output,'hydraulic-controls.png') });
+        }
       }
     }
     await page.locator('#preset-450').click();
@@ -55,6 +58,33 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#select-vent-mode').inputValue(), 'closed');
     await page.locator('#btn-scen-normal').click();
     assert.equal(await page.locator('#select-vent-mode').inputValue(), 'check_air');
+    assert.equal(await page.locator('#vent-comparison-body tr').count(), 6);
+    for (const scenario of ['normal', 'power_outage']) {
+      await page.locator('#btn-scen-' + scenario).click();
+      for (const mode of ['open','closed','check_air']) {
+        await page.locator('#select-vent-mode').selectOption(mode);
+        assert.ok((await page.locator('#vent-readout').textContent()).includes('áp túi khí'));
+        if (scenario === 'normal' && mode === 'open') {
+          assert.ok(!(await page.locator('#cold-vent-overflow').getAttribute('class')).includes('hidden'));
+          await page.locator('#plumbing-svg').screenshot({ path: path.join(output,'pump-open-overflow.png') });
+        }
+      }
+    }
+    await page.locator('#input-solar-head').fill('6');
+    await page.locator('#input-solar-head').dispatchEvent('change');
+    assert.match(await page.locator('#solar-inlet-readout').textContent(), /chặn dòng ngược/);
+    await page.locator('#select-solar-check').selectOption('stuck_open');
+    assert.match(await page.locator('#solar-inlet-readout').textContent(), /DÒNG NGƯỢC/);
+    await page.locator('#solar-inlet-check-node').click();
+    assert.equal(await page.locator('#select-solar-check').inputValue(),'reversed');
+    await page.locator('#input-vent-cracking').fill('');
+    await page.locator('#input-vent-cracking').dispatchEvent('change');
+    assert.equal(await page.locator('#input-vent-cracking').inputValue(),'0.005');
+    await page.locator('#btn-scen-normal').click();
+    assert.equal(await page.locator('#select-solar-check').inputValue(),'good');
+    const orthogonal = await page.evaluate(() => ['stream-hot-in','stream-hot-out'].every(id =>
+      /^M [\d .]+(?:[HV] [\d .]+)+$/.test(document.getElementById(id).getAttribute('d'))));
+    assert.equal(orthogonal,true,'Solar inlet/outlet routes must use right-angle segments');
     await page.locator('#slider-pump-bar').fill('3.5');
     await page.locator('#slider-pump-bar').dispatchEvent('input');
     assert.match(await page.locator('#plate-model').textContent(), /Bơm tùy chỉnh/);

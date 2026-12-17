@@ -17,6 +17,7 @@
 
       applyScenarioState(state, scen);
       document.getElementById('select-vent-mode').value = state.coldVentMode;
+      document.getElementById('select-solar-check').value = state.solarInletCheckMode;
 
       runSimulation();
     }
@@ -44,6 +45,27 @@
 
     function onSelectVentChange() {
       state.coldVentMode = document.getElementById('select-vent-mode').value;
+      runSimulation();
+    }
+
+    function updateHydraulicControls() {
+      const read = (id, min, max, fallback) => {
+        const input = document.getElementById(id);
+        const raw = Number(input.value);
+        const value = input.value.trim() !== '' && Number.isFinite(raw) ? Math.max(min, Math.min(max, raw)) : fallback;
+        input.value = value;
+        return value;
+      };
+      state.ventAboveTankM = read('input-vent-height', 0.1, 5, 0.5);
+      state.ventCrackingBar = read('input-vent-cracking', 0, 0.2, 0.005);
+      state.solarTankHeadM = read('input-solar-head', 0, 15, 3.2);
+      state.solarInletCheckMode = document.getElementById('select-solar-check').value;
+      runSimulation();
+    }
+    function cycleSolarCheckMode() {
+      const modes = ['good', 'stuck_open', 'reversed', 'blocked'];
+      state.solarInletCheckMode = modes[(modes.indexOf(state.solarInletCheckMode) + 1) % modes.length];
+      document.getElementById('select-solar-check').value = state.solarInletCheckMode;
       runSimulation();
     }
 
@@ -115,6 +137,14 @@
       updateVisuals(metrics);
       renderDiagnostics(metrics);
       renderBomTable();
+      const comparison = [];
+      for (const pumpPower of [true, false]) for (const coldVentMode of ['check_air', 'closed', 'open']) {
+        const trial = { ...state, pumpPower, coldVentMode, vPumpIn: true, vPumpOut: true, vBypassIso: true, bypassCheckFault: false };
+        const result = calculateMetrics(trial);
+        const name = (pumpPower ? 'Bơm' : 'Bypass') + ' · ' + ({ check_air: 'van hút khí', closed: 'khóa kín', open: 'hở' }[coldVentMode]);
+        comparison.push(`<tr><td class="py-1">${name}</td><td>${result.wcColdBar.toFixed(2)}</td><td>${result.coldFlowLpm.toFixed(1)}</td><td>${result.ventOverflowLpm.toFixed(1)}</td></tr>`);
+      }
+      document.getElementById('vent-comparison-body').innerHTML = comparison.join('');
     }
 
     // =========================================================================
@@ -329,8 +359,15 @@
       const ventLabels = { check_air: 'HÚT KHÍ · CHẶN NƯỚC RA', closed: 'THỬ: MIỆNG LẠNH ĐÓNG', open: 'THỬ: MIỆNG LẠNH HỞ' };
       ventText.textContent = ventLabels[state.coldVentMode];
       ventBadge.setAttribute('fill', state.coldVentMode === 'check_air' ? '#0284c7' : '#d97706');
-      const coldGravityFlow = !pumpRunning && !pumpStandbyPressurized && bypassCheckOpen && coldFlowLpm > 0;
-      document.getElementById('cold-vent-air-intake').classList.toggle('hidden', !coldGravityFlow || state.coldVentMode === 'closed');
+      document.getElementById('cold-vent-air-intake').classList.toggle('hidden', !metrics.ventAirIntake);
+      document.getElementById('cold-vent-overflow').classList.toggle('hidden', !metrics.ventOverflowing);
+      const statuses = { sealed: 'Miệng khóa kín', open_dry: 'Miệng hở, chưa tràn', overflow: 'Miệng hở đang tràn', admitting_air: 'Van hút khí khi cân bằng', check_closed: 'Van đóng theo chênh áp' };
+      document.getElementById('vent-height-value').textContent = state.ventAboveTankM.toFixed(1);
+      document.getElementById('vent-readout').textContent = statuses[metrics.ventStatus] + '. Cao độ miệng: ' + metrics.ventHeightM.toFixed(2) + ' m; cột nước: ' + metrics.ventWaterM.toFixed(2) + ' m; áp túi khí: ' + metrics.ventGasBar.toFixed(3) + ' bar; khí nạp thêm khi cân bằng: ' + metrics.ventAirAdmissionLitres.toFixed(3) + ' L; tràn: ' + metrics.ventOverflowLpm.toFixed(1) + ' L/phút.';
+      const solarStatuses = { isolated: 'Van cấp đang cô lập', forward: 'Nước vào bình', reverse: 'DÒNG NGƯỢC về phía nguồn', blocked_reverse: 'Van chặn dòng ngược', closed: 'Van không mở / không đủ chênh áp' };
+      document.getElementById('solar-inlet-readout').textContent = solarStatuses[metrics.solarInletStatus] + '. Áp trước van: ' + metrics.solarFeedBar.toFixed(3) + ' bar; phía bình: ' + metrics.solarTankBar.toFixed(3) + ' bar; Q có dấu (+ vào / − ngược): ' + metrics.solarInletFlowLpm.toFixed(1) + ' L/phút (lưu lượng tức thời lý tưởng).';
+      document.getElementById('solar-inlet-check-box').setAttribute('stroke', metrics.solarInletReverse ? '#dc2626' : '#0369a1');
+      document.getElementById('solar-inlet-check-arrow').setAttribute('transform', state.solarInletCheckMode === 'reversed' ? 'rotate(180)' : 'rotate(0)');
 
       // Optional Hot Water Booster visual
       const hotPumpSvg = document.getElementById('hot-pump-svg-group');
@@ -357,11 +394,12 @@
 
       // Update Animated Water Streams speed & visibility
       setStreamState('stream-supply', state.vSupply ? 18 : 0, '#0284c7');
-      const totalTankOutFlow = coldFlowLpm + hotFlowLpm + (ventOverflowing ? 20 : 0);
-      setStreamState('stream-tank-out', state.vMain ? totalTankOutFlow : 0, '#0284c7');
+      const totalTankOutFlow = coldFlowLpm + metrics.solarInletFlowLpm + metrics.ventOverflowLpm;
+      setStreamState('stream-tank-out', state.vMain ? Math.abs(totalTankOutFlow) : 0, totalTankOutFlow < 0 ? '#dc2626' : '#0284c7');
+      document.getElementById('stream-tank-out').style.animationDirection = totalTankOutFlow < 0 ? 'reverse' : 'normal';
 
       const pumpBranchFlow = (pumpRunning && state.vPumpIn && state.vPumpOut)
-        ? (coldFlowLpm + (ventOverflowing ? 20 : 0) + (bypassBackflowLoop ? 28 : 0))
+        ? (coldFlowLpm + metrics.ventOverflowLpm + (bypassBackflowLoop ? 28 : 0))
         : 0;
       setStreamState('stream-pump-in', pumpBranchFlow, '#0284c7');
       setStreamState('stream-pump-out', pumpBranchFlow, '#1d4ed8');
@@ -383,7 +421,8 @@
       const riserColor = pumpRunning ? '#1d4ed8' : '#0284c7';
       setStreamState('stream-to-wc', coldFlowLpm, riserColor);
 
-      setStreamState('stream-hot-in', (state.vMain && state.vHotIn) ? hotFlowLpm : 0, '#0284c7');
+      setStreamState('stream-hot-in', Math.abs(metrics.solarInletFlowLpm), metrics.solarInletReverse ? '#dc2626' : '#0284c7');
+      document.getElementById('stream-hot-in').style.animationDirection = metrics.solarInletReverse ? 'reverse' : 'normal';
       setStreamState('stream-hot-out', hotFlowLpm, '#ea580c');
 
       const showerSpray = document.getElementById('wc-shower-spray');
@@ -465,9 +504,9 @@
 
       cards.push({ type: 'info', title: state.pumpModelName + ' — kết quả minh họa',
         desc: 'Đầu vào: ' + state.pumpTargetBar + ' bar, ' + state.pumpMaxFlowM3h + ' m³/h. Áp lạnh mô phỏng tại vòi: ' + m.wcColdBar + ' bar. Chưa đối chiếu đường đặc tính bơm thực tế.' });
-      cards.push({ type: state.coldVentMode === 'check_air' ? 'info' : 'warning',
+      cards.push({ type: m.ventOverflowing ? 'danger' : state.coldVentMode === 'check_air' ? 'info' : 'warning',
         title: 'Thông khí nhánh lạnh Ø34 → Ø27',
-        desc: 'Giữ ống Ø34 lên cao hơn đỉnh bồn chính, co ngang và giảm Ø27 nối van hút khí vào ống. Các chế độ thử chỉ đổi hình và vật tư; chưa tính cột nước trong ống hơi.' });
+        desc: 'Mô hình cân bằng cột nước/túi khí. Áp vòi không bắt buộc đổi giữa van tốt và khóa kín; miệng hở chỉ tràn khi đủ cột áp. Lưu lượng tràn: ' + m.ventOverflowLpm.toFixed(1) + ' L/phút.' });
       cards.push({ type: 'info', title: 'Ống hơi NLMT: giữ hở riêng',
         desc: 'Nhánh NLMT lấy nước trước bơm; đường hơi bình nóng được giữ độc lập với thông khí nhánh lạnh.' });
 
@@ -482,8 +521,8 @@
       } else {
         cards.push({
           type: 'ok',
-          title: 'Bảo vệ an toàn Bình nước nóng NLMT',
-          desc: 'Nhánh cấp nước vào bình NLMT tách trước bơm tăng áp giúp bình bảo ôn không chịu áp lực cao, không bị trào qua ống thông hơi.'
+          title: 'Cấu hình cấp bình NLMT trước bơm',
+          desc: 'Van đầu vào chặn dòng bình → nguồn; van đầu ra chặn ngược qua đường nóng. Mô phỏng không thay thế việc đối chiếu giới hạn áp của bình.'
         });
       }
 

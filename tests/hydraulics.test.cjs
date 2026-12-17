@@ -1,0 +1,87 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const source = ['hydraulics', 'model'].map(name => fs.readFileSync('assets/js/' + name + '.js','utf8')).join('\n');
+function run(patch) {
+  const context = vm.createContext({ patch });
+  vm.runInContext(source + '\nObject.assign(state, patch); globalThis.result = calculateMetrics(state);', context);
+  return JSON.parse(JSON.stringify(context.result));
+}
+test('open mouth spills under pump head and coupled source loses pressure/flow to fixtures', () => {
+  const good = run({coldVentMode:'check_air'}), sealed = run({coldVentMode:'closed'}), open = run({coldVentMode:'open'});
+  assert.ok(good.ventGasBar > 0); assert.equal(good.ventAirIntake,false);
+  assert.equal(sealed.wcColdBar,good.wcColdBar);
+  assert.equal(good.ventOverflowLpm,0);
+  assert.ok(open.ventOverflowLpm > 0); assert.ok(open.wcColdBar < good.wcColdBar);
+  assert.ok(open.coldFlowLpm < good.coldFlowLpm);
+  assert.ok(open.coldFlowLpm + open.ventOverflowLpm <= open.maxLpm + 1e-6);
+});
+test('bypass below elevated mouth does not overflow; sealed gas and intake use pressure differential', () => {
+  const good=run({pumpPower:false}), closed=run({pumpPower:false,coldVentMode:'closed'}), open=run({pumpPower:false,coldVentMode:'open'});
+  assert.equal(open.ventOverflowLpm,0);
+  assert.ok(closed.ventGasBar < 0);
+  assert.equal(good.ventAirIntake,true);
+  assert.ok(good.ventGasBar >= -0.005 - 1e-9);
+  assert.equal(closed.ventAirIntake,false);
+  assert.equal(good.wcColdBar, closed.wcColdBar);
+  assert.ok(closed.ventWaterM > good.ventWaterM);
+});
+test('raising mouth above available pump head prevents spill', () => {
+  const low=run({coldVentMode:'open'});
+  const high=run({coldVentMode:'open',ventAboveTankM:5,pumpTargetBar:0.3});
+  assert.ok(low.ventOverflowLpm>0); assert.equal(high.ventOverflowLpm,0);
+});
+test('opening threshold changes air admission and sealed branch respects Boyle equilibrium', () => {
+  const low=run({pumpPower:false,ventCrackingBar:0.001});
+  const high=run({pumpPower:false,ventCrackingBar:0.2});
+  assert.equal(low.ventAirIntake,true); assert.equal(high.ventAirIntake,false);
+  const sealed=run({coldVentMode:'closed'});
+  const area=Math.PI*0.026**2/4, initialV=area*0.5;
+  const finalV=area*(sealed.ventHeightM-sealed.ventWaterM);
+  assert.ok(Math.abs((1.01325+sealed.ventGasBar)*finalV-1.01325*initialV)<1e-9);
+  assert.ok(Math.abs(sealed.ventGasBar+0.0981*sealed.ventWaterM-sealed.pAfterPumpNode)<1e-8);
+});
+test('open overflow is itself demand and starts standby pump; closed branch does not', () => {
+  const fixtures={shower:false,lavabo:false,washer:false,toilet:false};
+  const open=run({fixtures,coldVentMode:'open'}), closed=run({fixtures,coldVentMode:'closed'});
+  assert.equal(open.pumpRunning,true); assert.equal(open.pumpStandbyPressurized,false);
+  assert.equal(open.coldFlowLpm,0); assert.ok(open.ventOverflowLpm>0);
+  assert.equal(closed.pumpStandbyPressurized,true);
+});
+test('isolation removes sustained cold flow; opening vent creates no water supply', () => {
+  for(const coldVentMode of ['open','closed','check_air']) {
+    const m=run({vMain:false,coldVentMode});
+    assert.equal(m.coldFlowLpm,0); assert.equal(m.ventOverflowLpm,0);
+    assert.equal(m.wcColdBar,0);
+  }
+  const exhausted=run({pumpPower:false,tankHeightM:1.5,yFilterClean:false,bypassCheckFault:true,bypassValveType:'spring'});
+  assert.equal(exhausted.wcColdBar,0); assert.equal(exhausted.coldFlowLpm,0);
+});
+test('solar inlet forward, reverse blocked, faulty and reversed directions', () => {
+  const forward=run({solarInletCheckMode:'good',solarTankHeadM:1});
+  assert.ok(forward.solarInletFlowLpm>0);
+  const good=run({solarTankHeadM:6}), faulty=run({solarTankHeadM:6,solarInletCheckMode:'stuck_open'});
+  assert.equal(good.solarInletStatus,'blocked_reverse'); assert.equal(good.solarInletFlowLpm,0);
+  assert.ok(faulty.solarInletFlowLpm<0);
+  assert.equal(run({solarInletCheckMode:'reversed',solarTankHeadM:1}).solarInletFlowLpm,0);
+  assert.ok(run({solarInletCheckMode:'reversed',solarTankHeadM:6}).solarInletFlowLpm<0);
+  assert.equal(run({solarInletCheckMode:'blocked'}).solarInletFlowLpm,0);
+});
+test('solar inlet is before booster, not a reducer; isolation and stored hot reservoir remain separate', () => {
+  const pump=run({pumpTargetBar:4}), off=run({pumpPower:false});
+  assert.equal(pump.solarFeedBar,off.solarFeedBar);
+  assert.equal(pump.solarInletFlowLpm,off.solarInletFlowLpm);
+  const isolated=run({vHotIn:false,solarInletCheckMode:'stuck_open'});
+  assert.equal(isolated.solarInletFlowLpm,0); assert.ok(isolated.hotFlowLpm>0);
+  assert.equal(run({solarTankHeadM:0}).hotFlowLpm,0);
+});
+test('finite nonnegative cold metrics over pump/bypass/vent/fixtures matrix', () => {
+  for(const pumpPower of [true,false]) for(const coldVentMode of ['open','closed','check_air'])
+    for(const tankHeightM of [1.5,3.5,12]) for(const yFilterClean of [true,false]) {
+      const m=run({pumpPower,coldVentMode,tankHeightM,yFilterClean});
+      for(const [key,value] of Object.entries(m)) if(typeof value==='number') assert.ok(Number.isFinite(value),key);
+      for(const key of ['wcColdBar','coldFlowLpm','ventOverflowLpm','ventWaterM']) assert.ok(m[key]>=0,key);
+      assert.ok(m.ventWaterM < m.ventHeightM+1e-6);
+    }
+});

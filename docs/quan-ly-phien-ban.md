@@ -28,3 +28,11 @@ ZIP: D:/leethanhhai/Docker_Cloud/BomTangApProject-before-cold-vent-20261217-1115
 SHA-256: 7AA8DD69AE48D4C9F6392790B27081A7050973DC8E948D50882603A683E3C4EC.
 
 Giải nén vào thư mục mới hoặc tạo worktree tại tag v0.2.0 để xem bản trước sửa. Tag v0.2.1 lưu cụm thông khí lạnh được duyệt và giữ đường hơi bình nóng.
+
+## Bản sao trước cập nhật v0.3.0
+
+ZIP: D:/leethanhhai/Docker_Cloud/BomTangApProject-before-hydraulics-20261217-112639.zip.
+
+SHA-256: 0436486DEF6BA9DD7012512A175E6161839BBD27CDCCA5D28B5C426CF8C93A61.
+
+Giải nén vào thư mục mới hoặc tạo worktree tại v0.2.1 để xem bản trước sửa. Tag v0.3.0 lưu mô hình cân bằng ống hơi, van cấp NLMT và đường ống vuông góc.

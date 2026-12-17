@@ -4,13 +4,15 @@
 
 ## 1. Tổng quan mô hình hệ thống (Bản cập nhật mới nhất)
 
-Hệ thống được thiết kế gồm 4 cụm chính phối hợp chặt chẽ với nhau:
+Hồ sơ và mô phỏng hiện theo dõi 6 cụm sau:
 1. **Cụm bơm tăng áp & Nhánh Bypass (Đường vòng):** Đảm bảo cung cấp nước áp lực mạnh khi dùng bơm, đồng thời vẫn có nước tự chảy khi mất điện hoặc bảo trì bơm.
 2. **Cụm cân bằng áp lực Tầng 1:** Sử dụng van khóa cơ tại nhánh Tầng 1 để tiết lưu/chỉnh bớt áp, tránh tình trạng Tầng 1 quá mạnh còn các tầng trên yếu do đặc thù của bơm điện tử (không phải biến tần thực thụ).
 3. **Ống thông hơi NLMT:** Hiện trạng để hở, thuộc nhánh NLMT lấy nước trước bơm. Bản mô phỏng thể hiện riêng với trục lạnh sau bơm.
 4. **Cụm van 1 chiều đường nước nóng ra NLMT:** Lắp ngay tại đầu ra (`ty 27 ren ngoài`) của bình NLMT để chống nước lạnh/nước áp lực cao chảy ngược vào bình, bảo vệ ruột bình và ổn định nhiệt độ nước cấp.
 
 5. **Thông khí nhánh lạnh:** Giữ ống thông khí nhánh lạnh Ø34 cao hơn đỉnh bồn chính; đầu trên co ngang Ø34, giảm Ø34 → Ø27 ngay trước van một chiều Ø27 nằm ngang. Chiều van cho khí ngoài đi vào ống, chặn nước thoát ra. Đường thoát hơi riêng của bình NLMT vẫn để hở. Chưa chốt số đo khoảng cao thực tế.
+
+6. **Van một chiều cấp NLMT Ø27:** Sau giảm Ø34 → Ø27, chiều từ nguồn trước bơm vào bình. Chặn nước bình ngược về nguồn; không có chức năng giảm áp cấp hoặc chặn ngược qua đường nóng ra. Đường ống cấp vào và đường nóng ra vẽ các đoạn ngang/dọc vuông góc. Xem [mô hình và giả định](mo-hinh-thuy-luc.md).
 
 ---
 
@@ -23,6 +25,7 @@ Hệ thống được thiết kế gồm 4 cụm chính phối hợp chặt ch�
 | 2 | **Van 1 chiều lá lật đồng** (Đường nước nóng ra) | **MIHA DN20 (phi 27 - 3/4")**, chịu nhiệt tới **120°C**, PN16 | Lắp tại đầu ra nước nóng của bình NLMT |
 | 3 | **Ống hơi NLMT** | Để hở theo hiện trạng BOSS xác nhận | Giữ riêng với thông khí nhánh lạnh |
 | 4 | **Thông khí nhánh lạnh** | Ống/co ngang Ø34, giảm Ø34 → Ø27, van một chiều Ø27 nằm ngang | Đầu trên cao hơn đỉnh bồn chính; khí từ ngoài vào ống, chặn nước ra |
+| 5 | **Van một chiều cấp NLMT** | Ø27 sau giảm 34/27, chiều nguồn → bình; loại/ngưỡng mở chưa xác minh | Mô hình có chế độ tốt, kẹt hở, lắp ngược, kẹt kín |
 
 ### 2.2. Phụ kiện cơ khí & vật tư lắp đặt (Cụm đường nước nóng ra)
 | STT | Phụ kiện / Vật tư | Quy cách | Ghi chú |

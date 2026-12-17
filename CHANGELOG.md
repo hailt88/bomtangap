@@ -1,5 +1,13 @@
 # Lịch sử thay đổi
 
+## v0.3.0 — 17/12/2026
+
+- Bổ sung cân bằng cột nước/túi khí ống hơi lạnh, ngưỡng hút khí, tràn miệng hở và ghép tải nguồn bơm.
+- Thêm đầu vào giả định và bảng so sánh 6 trường hợp bơm/bypass, không áp dụng hệ số phạt tùy ý khi khóa hơi.
+- Thêm van một chiều cấp NLMT Ø27, chiều nguồn → bình, mô phỏng chặn ngược/hỏng/lắp ngược; giữ riêng van ra và ống hơi bình.
+- Tuyến ống NLMT vào/ra vuông góc; nước nóng dự trữ không tự mất khi khóa đầu cấp.
+- 30 ca tự động, mở rộng kiểm tra Chrome cho điều khiển thủy lực, sơ đồ và chiều dòng; lưu giả định/nguồn tham khảo trong docs/mo-hinh-thuy-luc.md.
+
 ## v0.2.1 — 17/12/2026
 
 - Khôi phục thông khí lạnh theo wireframe BOSS duyệt: ống/co Ø34, giảm xuống van một chiều Ø27 nằm ngang, hút khí vào và chặn nước ra.
